@@ -1,0 +1,142 @@
+{
+  "week": 12,
+  "slides": [
+    {
+      "type": "title",
+      "title": "THE PLAYER",
+      "subtitle": "Week 12 - First Person: WASD and Mouse Look"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "A player: a position, a yaw and a pitch",
+        "Turn an angle into a direction: sin and cos",
+        "Clamp the pitch, and say why",
+        "Read the mouse delta and held keys",
+        "Walk at the same speed on any Mac",
+        "Build the camera from the player each frame"
+      ]
+    },
+    {
+      "heading": "A player is five numbers",
+      "bullets": [
+        "position - the eye, 1.7 m above the floor",
+        "yaw - turned left or right, in radians",
+        "pitch - looking up or down, in radians",
+        "The camera is worked out fresh each frame"
+      ],
+      "code": [
+        "typedef struct Player {",
+        "    Vector3 position;",
+        "    float yaw;",
+        "    float pitch;",
+        "} Player;"
+      ]
+    },
+    {
+      "heading": "Yaw: which way is which",
+      "bullets": [
+        "Yaw 0 faces -Z",
+        "Yaw grows as you turn right",
+        "90 deg faces +X, 180 faces +Z, 270 faces -X",
+        "A full turn is 2 pi radians, about 6.283",
+        "Yaw is never wrapped: sin and cos repeat"
+      ]
+    },
+    {
+      "heading": "From an angle to an arrow",
+      "bullets": [
+        "A unit vector has a length of exactly 1",
+        "Yaw 0: forward (0, 0, -1), right (1, 0, 0)",
+        "Yaw 90: forward (1, 0, 0), right (0, 0, 1)",
+        "Back is -forward; left is -right"
+      ],
+      "code": [
+        "flat  = ( sin(yaw), 0, -cos(yaw) )",
+        "right = ( cos(yaw), 0,  sin(yaw) )"
+      ]
+    },
+    {
+      "heading": "Pitch and the clamp",
+      "bullets": [
+        "Looking up tips the arrow: Y is sin(pitch)",
+        "The flat part shrinks by cos(pitch)",
+        "Straight up would break the camera's up",
+        "Pitch is held from -1.3 to +1.3 radians"
+      ],
+      "code": [
+        "if (player->pitch > PLAYER_PITCH)",
+        "    player->pitch = PLAYER_PITCH;",
+        "if (player->pitch < -PLAYER_PITCH)",
+        "    player->pitch = -PLAYER_PITCH;"
+      ]
+    },
+    {
+      "heading": "Mouse look",
+      "bullets": [
+        "DisableCursor captures the mouse",
+        "GetMouseDelta: pixels moved since last frame",
+        "Sensitivity: 0.0025 radians for each pixel",
+        "Screen Y grows downward, so pitch uses -=",
+        "A delta is already per frame: no dt"
+      ],
+      "code": [
+        "player->yaw += GetMouseDelta().x * PLAYER_MOUSE;",
+        "player->pitch -= GetMouseDelta().y * PLAYER_MOUSE;"
+      ]
+    },
+    {
+      "heading": "Walking with W, A, S, D",
+      "bullets": [
+        "step = speed x dt = 4.0 x dt",
+        "Only X and Z change: you stay on the floor",
+        "Each held key is one step",
+        "So W + D together is 1.414 times as fast"
+      ],
+      "code": [
+        "float step = PLAYER_SPEED * dt;",
+        "if (IsKeyDown(KEY_W))",
+        "    player_step(player, flat, step);",
+        "if (IsKeyDown(KEY_D))",
+        "    player_step(player, right, step);"
+      ]
+    },
+    {
+      "heading": "The camera from the player",
+      "bullets": [
+        "position = the eye",
+        "target = the eye plus the forward arrow",
+        "up = +Y, field of view 70 degrees",
+        "Built fresh by player_camera every frame"
+      ],
+      "code": [
+        "camera.position = player->position;",
+        "camera.target = Vector3Add(player->position, look);",
+        "camera.up = (Vector3){ 0.0f, 1.0f, 0.0f };"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "A grid, four cubes, a crosshair, one text line",
+        "Predict: which cube is at a yaw of 90 degrees?",
+        "Esc quits and gives the mouse back"
+      ],
+      "code": [
+        "make",
+        "./player",
+        "X: 0.0   Z: 0.0   Yaw: 0 deg"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "Five numbers make a first-person player",
+        "sin and cos turn an angle into a direction",
+        "Clamp what must stay in a range",
+        "A distance per frame needs no dt; a speed does",
+        "Read the code for what it really does"
+      ]
+    }
+  ]
+}

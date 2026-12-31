@@ -1,0 +1,33 @@
+# =============================================================
+# FILE: .clang-format
+#
+# DESCRIPTION:
+# The one C formatting standard for every C file in this repo:
+# the lessons, the engine, and the final game. Run on save
+# (the editor's format shortcut) or with: clang-format -i FILE
+#
+# BRIEF:
+# 4-space indent, no column limit, a function's brace on its own
+# line, control braces attached, else on its own line, a pointer's
+# star by the name, and includes left in their given order.
+#
+# AUTHOR: Kevin Thomas
+# CREATION DATE: December 30, 2026
+# UPDATE DATE: December 30, 2026
+# =============================================================
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 0
+UseTab: Never
+BreakBeforeBraces: Stroustrup
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+ReflowComments: false
+AlignTrailingComments: true
+SpacesBeforeTrailingComments: 2
+Cpp11BracedListStyle: false
+SortIncludes: false
+IncludeBlocks: Preserve
+SpaceBeforeParens: ControlStatements
+PointerAlignment: Right

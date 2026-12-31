@@ -1,0 +1,140 @@
+{
+  "week": 22,
+  "slides": [
+    {
+      "type": "title",
+      "title": "THE WAY OUT",
+      "subtitle": "Week 22 - An Exit Pillar and Winning the Game"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Write a goal as a win condition in C",
+        "Keep the game state as data: one flag, won",
+        "Draw the game as a two-state machine",
+        "Model the exit pillar in Blender from seven boxes",
+        "Tint one model red or green as it is drawn",
+        "Show YOU WIN and stop the updates"
+      ]
+    },
+    {
+      "heading": "A game needs a goal",
+      "bullets": [
+        "Goal: collect all three gears, then reach the exit",
+        "Win condition: the goal as yes-or-no tests",
+        "E pressed, exit in reach, every gear held",
+        "All three true on one frame: you win"
+      ]
+    },
+    {
+      "heading": "Game state is data",
+      "bullets": [
+        "A flag is an int that holds only 0 or 1",
+        "PLAYING (won == 0) -> WON (won == 1)",
+        "One line writes it; two functions read it",
+        "C does not zero a local: reset sets the start"
+      ],
+      "code": [
+        "typedef struct Game {",
+        "    ...",
+        "    Model exit_model;",
+        "    int won;",
+        "} Game;"
+      ]
+    },
+    {
+      "heading": "Seven boxes make a pillar",
+      "bullets": [
+        "Column 1.0 x 2.5 x 1.0, pale steel for the tint",
+        "Base and Cap 1.25 x 0.25 x 1.25, dark steel",
+        "One status panel on each of the four sides",
+        "3.0 m tall, centered on the origin"
+      ],
+      "code": [
+        "for sign in (-1.0, 1.0):",
+        "    add_box(f\"PanelX{sign}\", (sign * 0.53125, 0, 0))",
+        "    add_box(f\"PanelZ{sign}\", (0, 0, sign * 0.53125))",
+        "check_coplanar()"
+      ]
+    },
+    {
+      "heading": "Why four separate panels?",
+      "bullets": [
+        "Two long panels through the column would cross",
+        "Their tops share the plane Y = 0.5 and overlap",
+        "The check stops the build, hidden or not",
+        "Four small boxes never overlap each other"
+      ],
+      "code": [
+        "coplanar check: 5 boxes, 2 visible coplanar pairs",
+        "Z-FIGHT: PanelX / PanelZ axis 1 at 0.5; ..."
+      ]
+    },
+    {
+      "heading": "Solid since Week 19",
+      "bullets": [
+        "The pillar's box is the last row of WORLD_BOXES",
+        "1.25 m square at (12.5, -12.5): the base's size",
+        "world_collide already pushes the player out",
+        "Always solid belongs with the walls: no new code"
+      ],
+      "code": [
+        "{ 11.875f, -13.125f, 13.125f, -11.875f },  // exit"
+      ]
+    },
+    {
+      "heading": "The win condition",
+      "bullets": [
+        "Two guard clauses, then one line that wins",
+        "The count held is compared with the count that exists",
+        "E tries a door first, the exit second"
+      ],
+      "code": [
+        "if (Vector3Distance(pos, EXIT_SPOT) > 2.6f) return;",
+        "if (items_taken(items, count) < count) {",
+        "    return;",
+        "}",
+        "game->won = 1;"
+      ]
+    },
+    {
+      "heading": "A tint multiplies",
+      "bullets": [
+        "Each channel: surface x tint / 255",
+        "A tint only takes light away: tint pale surfaces",
+        "The colour is worked out fresh every frame",
+        "One model file, two looks"
+      ],
+      "code": [
+        "int open = items_taken(items, count) >= count;",
+        "Color color = open ? (Color){ 60, 255, 150, 255 }",
+        "                   : (Color){ 255, 70, 60, 255 };",
+        "DrawModelEx(exit_model, EXIT_SPOT, ..., color);"
+      ]
+    },
+    {
+      "heading": "Winning stops the update, not the draw",
+      "bullets": [
+        "One guard clause freezes the whole game",
+        "Drawing carries on: the window is alive",
+        "Centered text: x = (1600 - 344) / 2 = 628"
+      ],
+      "code": [
+        "if (game->won) return;",
+        "game_move(game, dt);",
+        "game_use(game);",
+        "game_pickups(game);"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "A win condition is a goal the computer can test",
+        "Store what happened; recompute what simply is",
+        "Guard clauses deal with 'not this time' first",
+        "One use key: try jobs in order, stop at the first",
+        "Obey the coplanar check, hidden or not"
+      ]
+    }
+  ]
+}

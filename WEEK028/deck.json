@@ -1,0 +1,141 @@
+{
+  "week": 28,
+  "slides": [
+    {
+      "type": "title",
+      "title": "BOOM",
+      "subtitle": "Week 28 - Explosions, Object Pools and Things That Fade"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "What an effect is, and why it needs so little code",
+        "Build an object pool: a fixed array reused forever",
+        "Why games avoid malloc inside the loop",
+        "Turn one countdown into a size and a fade",
+        "Blend a see-through color over a solid one",
+        "Why see-through things are drawn last"
+      ]
+    },
+    {
+      "heading": "A blast is two values",
+      "bullets": [
+        "pos - where the fire burns",
+        "life - seconds left; zero or less means free",
+        "Size, color and fade are worked out when drawn",
+        "No collision: an effect changes no rule"
+      ],
+      "code": [
+        "#define BLAST_MAX 8",
+        "#define BLAST_LIFE 0.55f",
+        "typedef struct Blast {",
+        "    Vector3 pos;",
+        "    float life;",
+        "} Blast;"
+      ]
+    },
+    {
+      "heading": "The object pool",
+      "bullets": [
+        "Eight slots, made once, inside the Game struct",
+        "128 bytes; never asked for, never handed back",
+        "life > 0 means busy; life <= 0 means free",
+        "init, spawn, update, draw - no 'return a slot'"
+      ]
+    },
+    {
+      "heading": "Spawn: first free slot, or nothing",
+      "bullets": [
+        "continue skips a busy slot",
+        "return stops after filling one",
+        "All eight busy: the new blast is silently dropped"
+      ],
+      "code": [
+        "for (int i = 0; i < BLAST_MAX; i++) {",
+        "    if (blasts[i].life > 0.0f) continue;",
+        "    blasts[i].pos = pos;",
+        "    blasts[i].life = BLAST_LIFE;",
+        "    return;",
+        "}"
+      ]
+    },
+    {
+      "heading": "One countdown drives it all",
+      "bullets": [
+        "p = progress, 0 at birth and 1 at the end",
+        "Radius 0.35 m to 1.35 m; alpha 1 to 0",
+        "Half way: p 0.5, radius 0.85 m, alpha 0.5",
+        "Linear: no easing. Grow and fade together"
+      ],
+      "code": [
+        "float p = 1.0f - blast->life / BLAST_LIFE;",
+        "float r = 0.35f + p * 1.0f;",
+        "Fade(color, 1.0f - p)"
+      ]
+    },
+    {
+      "heading": "Alpha blending",
+      "bullets": [
+        "result = new x alpha + old x (1 - alpha)",
+        "Wall (146,133,111) under orange at alpha 0.482",
+        "Sum gives (199,136,72), as the screenshot does",
+        "Blending needs something already drawn"
+      ]
+    },
+    {
+      "heading": "Solid first, see-through after",
+      "bullets": [
+        "The depth buffer does not know about alpha",
+        "Drawn too early, fire blends with the black background",
+        "Level, doors, gears, exit, drones - then blasts",
+        "The gun is drawn last, over a cleared depth"
+      ],
+      "code": [
+        "static void game_draw_combat(Game *game)",
+        "{",
+        "    game_draw_drones(game);",
+        "    blasts_draw(game->blasts);",
+        "}"
+      ]
+    },
+    {
+      "heading": "The core goes first",
+      "bullets": [
+        "Two see-through spheres at one center",
+        "Farther one first: the core, then the shell",
+        "Swapped, the core fails the depth test",
+        "The core shows as the shell fades"
+      ],
+      "code": [
+        "DrawSphere(blast->pos, r * 0.6f, yellow);",
+        "DrawSphere(blast->pos, r, orange);"
+      ]
+    },
+    {
+      "heading": "Wiring it in",
+      "bullets": [
+        "blasts_init in game_reset",
+        "blasts_update in game_combat, before game_fire",
+        "blasts_draw in game_draw_combat, after the drones",
+        "The boom is played at the event, not in the pool"
+      ],
+      "code": [
+        "static void game_kill_drone(Game *game, int i)",
+        "{",
+        "    blast_spawn(game->blasts, game->drones[i].pos);",
+        "    PlaySound(game->sfx.explosion);",
+        "}"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "A pool is a fixed array of slots reused forever",
+        "Let one field do two jobs: timer and busy flag",
+        "Decide what a full pool does: this one drops",
+        "Normalize a timer to 0..1, then size and fade are easy",
+        "Set, subtract dt, test: cooldown, flash and blast"
+      ]
+    }
+  ]
+}

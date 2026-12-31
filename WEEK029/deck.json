@@ -1,0 +1,148 @@
+{
+  "week": 29,
+  "slides": [
+    {
+      "type": "title",
+      "title": "STAKES",
+      "subtitle": "Week 29 - Health, Score, the HUD, Losing and a Cheat Code"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Why a game needs risk, feedback and a clear end",
+        "Drain health per second, not per frame",
+        "Lose at zero health, and freeze the world",
+        "Score points when a drone is destroyed",
+        "Draw a health bar and centered messages",
+        "Write a cheat code as a tiny state machine"
+      ]
+    },
+    {
+      "heading": "Three things every game needs",
+      "bullets": [
+        "Risk - a drone that reaches you drains health",
+        "Feedback - the bar shrinks, the score climbs",
+        "A clear end - YOU WIN or GAME OVER",
+        "About forty new lines of C do all of it"
+      ]
+    },
+    {
+      "heading": "Health: a rate times dt",
+      "bullets": [
+        "22 health a second while a drone is within 1.75 m",
+        "A drone stops at 1.5 m: inside the ring that hurts",
+        "A float, because one frame costs only 0.3667",
+        "Clamp at zero, then set lost"
+      ],
+      "code": [
+        "if (game->god) return;",
+        "if (drones_touch(...) < 0) return;",
+        "game->health -= HURT_RATE * dt;",
+        "if (game->health > 0.0f) return;",
+        "game->health = 0.0f;",
+        "game->lost = 1;"
+      ]
+    },
+    {
+      "heading": "Score: one line at the event",
+      "bullets": [
+        "An int: whole numbers, only when a drone dies",
+        "game_kill_drone already runs once per drone",
+        "8 drones x 100 points = 800 at most"
+      ],
+      "code": [
+        "blast_spawn(game->blasts, game->drones[i].pos);",
+        "PlaySound(game->sfx.explosion);",
+        "game->score += DRONE_SCORE;"
+      ]
+    },
+    {
+      "heading": "Losing: stop the update, keep the draw",
+      "bullets": [
+        "An ending is one flag: won or lost",
+        "The update returns early; the world freezes",
+        "The draw goes on: the room stays on screen",
+        "No gun, crosshair or play text once it is over"
+      ],
+      "code": [
+        "game_cheat(game);",
+        "if (game->won || game->lost) return;",
+        "game_move(game, dt);",
+        "game_combat(game, dt);"
+      ]
+    },
+    {
+      "heading": "The HUD: two rectangles and some text",
+      "bullets": [
+        "A dark back, 204 wide, that never changes",
+        "A red fill, two pixels for each point of health",
+        "TextFormat builds text, like printf",
+        "MeasureText: x = (screen - width) / 2"
+      ],
+      "code": [
+        "DrawRectangle(20, 86, 204, 20, dark);",
+        "DrawRectangle(22, 88, (int)(2.0f * health), 16, red);",
+        "DrawText(TextFormat(\"Score: %d\", score), 240, 84, 22, W);",
+        "int width = MeasureText(\"GAME OVER\", 80);   // 488"
+      ]
+    },
+    {
+      "heading": "The cheat: a state machine",
+      "bullets": [
+        "cheat_len is the state: 0, 1 or 2",
+        "It is also the index of the key it waits for",
+        "A wrong key is ignored: G O X G O D still works",
+        "God mode is one guard at the top of game_hurt"
+      ],
+      "code": [
+        "const int keys[3] = { KEY_G, KEY_O, KEY_D };",
+        "if (!IsKeyPressed(keys[game->cheat_len])) return;",
+        "game->cheat_len++;",
+        "if (game->cheat_len < 3) return;",
+        "game->god = 1;",
+        "game->cheat_len = 0;"
+      ]
+    },
+    {
+      "heading": "Starting fresh",
+      "bullets": [
+        "Game game; in main fills nothing in",
+        "Every new field gets a line in the reset",
+        "game_reset only writes numbers",
+        "The finished game has no restart key - yet"
+      ],
+      "code": [
+        "game->lost = 0;",
+        "game->health = (float)HEALTH_MAX;",
+        "game->score = 0;",
+        "game->god = 0;",
+        "game->cheat_len = 0;"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "The same eleven C files as last week",
+        "game.c and game.h now match engine/ exactly",
+        "Predict: stand still. When does the bar fall?"
+      ],
+      "code": [
+        "make",
+        "./stakes",
+        "t=3.0 health=100.0000",
+        "t=3.5 health=94.1333",
+        "t=7.5 health=6.1333"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "Over time means a rate times dt",
+        "Small steps each frame: float. Events: int",
+        "An ending is a flag and the few lines that read it",
+        "A cheat code is a counter that indexes a table",
+        "Give every new field a starting value"
+      ]
+    }
+  ]
+}

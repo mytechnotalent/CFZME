@@ -1,0 +1,160 @@
+{
+  "week": 7,
+  "slides": [
+    {
+      "type": "title",
+      "title": "STRUCTS",
+      "subtitle": "Week 7 - Keeping Things Together"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Group related values into one struct",
+        "Define it with typedef, in the header",
+        "Fill it and reach fields with the dot",
+        "Put a struct inside a struct",
+        "Pass and return structs by value",
+        "Loop over an array of structs",
+        "Measure a struct with sizeof"
+      ]
+    },
+    {
+      "heading": "Why group values",
+      "bullets": [
+        "One hero is a place, a health, a score",
+        "Loose variables drift apart",
+        "A struct is one sheet for one hero",
+        "Array: many of the same thing",
+        "Struct: different things about one thing"
+      ]
+    },
+    {
+      "heading": "Defining a struct",
+      "bullets": [
+        "It makes a type, not a variable",
+        "typedef gives it a one-word name",
+        "Every field gets a comment",
+        "Do not forget the last semicolon"
+      ],
+      "code": [
+        "typedef struct Vec3 {",
+        "    float x;  // Left or right.",
+        "    float y;  // Up or down.",
+        "    float z;  // Forward or back.",
+        "} Vec3;"
+      ]
+    },
+    {
+      "heading": "Making one, and the dot",
+      "bullets": [
+        "A designated initializer names each field",
+        "Fields left out start at zero",
+        "The dot reaches one field"
+      ],
+      "code": [
+        "Vec3 place = { .x = 3.0f, .z = 5.0f };",
+        "hero.health = 100;",
+        "hero.health = hero.health - 25;"
+      ]
+    },
+    {
+      "heading": "Structs inside structs",
+      "bullets": [
+        "A field can be another struct",
+        "Two dots reach the inner field"
+      ],
+      "code": [
+        "typedef struct Hero {",
+        "    Vec3 position;",
+        "    int health;",
+        "    int score;",
+        "    char rank;",
+        "} Hero;",
+        "hero.position.x = 3.0f;"
+      ]
+    },
+    {
+      "heading": "A function gets a copy",
+      "bullets": [
+        "The whole struct is copied in",
+        "The function changes the copy",
+        "Return it and store it to keep it",
+        "Week 8: change the real one"
+      ],
+      "code": [
+        "hero_hurt(hero, 25);         /* lost */",
+        "hero = hero_hurt(hero, 25);  /* kept */"
+      ]
+    },
+    {
+      "heading": "Arrays of structs",
+      "bullets": [
+        "Index first, then dot",
+        "A loop visits every hero",
+        "The array travels with its count"
+      ],
+      "code": [
+        "Hero squad[HERO_SQUAD];",
+        "for (int i = 0; i < count; i++) {",
+        "    total = total + squad[i].score;",
+        "}"
+      ]
+    },
+    {
+      "heading": "How a struct sits in memory",
+      "bullets": [
+        "Fields sit side by side, in order",
+        "Fields add up to 21 bytes",
+        "Padding rounds it up to 24",
+        "Never guess a size: ask sizeof"
+      ],
+      "code": [
+        "A Vec3 takes 12 bytes",
+        "A Hero takes 24 bytes",
+        "A squad of 3 takes 72 bytes"
+      ]
+    },
+    {
+      "heading": "The game is one struct",
+      "bullets": [
+        "Game holds structs and arrays of structs",
+        "Each array has its count beside it",
+        "sizeof(Game) is 1776 bytes"
+      ],
+      "code": [
+        "typedef struct Game {",
+        "    Player player;",
+        "    Door doors[DOOR_MAX];",
+        "    int door_count;",
+        "    Drone drones[DRONE_MAX];",
+        "} Game;  /* and 19 more fields */"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "Predict: why are lines 1 and 2 the same?"
+      ],
+      "code": [
+        "make",
+        "./hero",
+        "Hero A at (3.0, 0.0, 5.0) health 100 score 0",
+        "Hero A at (3.0, 0.0, 5.0) health 100 score 0",
+        "Hero A at (4.0, 0.0, 3.0) health 75 score 0"
+      ]
+    },
+    {
+      "heading": "In LLDB (Week 7a)",
+      "bullets": [
+        "frame variable hero - every field",
+        "p hero.health - one field",
+        "p squad[1] - one whole element",
+        "frame select 1 - the original"
+      ],
+      "code": [
+        "(lldb) p squad[1].health",
+        "(int) 0"
+      ]
+    }
+  ]
+}

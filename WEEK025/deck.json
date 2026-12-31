@@ -1,0 +1,160 @@
+{
+  "week": 25,
+  "slides": [
+    {
+      "type": "title",
+      "title": "HUNTERS",
+      "subtitle": "Week 25 - Drones That Fly, Chase and Keep Their Distance"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Describe a flying enemy with five values",
+        "Place eight drones from one mirrored table",
+        "Chase: subtract, normalize, speed times dt",
+        "Stop 1.5 m short with the standoff rule",
+        "Slide round whatever blocks the way",
+        "Bob in the air with sinf",
+        "Draw one body and four counter-turning rotors"
+      ]
+    },
+    {
+      "heading": "The Drone struct",
+      "bullets": [
+        "Speed is a #define, the same for all",
+        "slide and dodge: used only when blocked",
+        "alive stays 1 until the shotgun arrives"
+      ],
+      "code": [
+        "typedef struct Drone {",
+        "    Vector3 pos;",
+        "    float spin;",
+        "    int alive;",
+        "    Vector3 slide;",
+        "    float dodge;",
+        "} Drone;"
+      ]
+    },
+    {
+      "heading": "Chase in three steps",
+      "bullets": [
+        "Subtract: target minus self gives the arrow",
+        "Measure: its length is the distance",
+        "Normalize, then multiply by speed and dt",
+        "Every frame the step is 1.3 x dt meters long"
+      ],
+      "code": [
+        "Vector3 to = { target.x - drone->pos.x, 0.0f,",
+        "               target.z - drone->pos.z };",
+        "Vector3 way = Vector3Normalize(to);"
+      ]
+    },
+    {
+      "heading": "The standoff rule",
+      "bullets": [
+        "Without it, the drone would swallow the camera",
+        "Advance only while farther than 1.5 m",
+        "Otherwise the way to fly is all zeros: hover",
+        "Measured: holds at 1.493 m after 3.5 seconds"
+      ],
+      "code": [
+        "return Vector3Length(to) > DRONE_STANDOFF",
+        "           ? Vector3Normalize(to)",
+        "           : (Vector3){ 0 };"
+      ]
+    },
+    {
+      "heading": "Hovering with sinf",
+      "bullets": [
+        "sinf swings between -1 and +1 for ever",
+        "Scaled to 1/16 m and lifted to 1.4 m",
+        "spin is the clock: one bob every 2 seconds",
+        "A holding drone still bobs"
+      ],
+      "code": [
+        "drone->pos.y = DRONE_FLY_Y + 0.0625f",
+        "    * sinf(drone->spin * DEG2RAD * 0.125f);"
+      ]
+    },
+    {
+      "heading": "Blocked? Slide round",
+      "bullets": [
+        "Compare where it tried to go with where it ended up",
+        "Dot product below -0.97: pushed straight back",
+        "Slide toward your side until the way is clear",
+        "3 seconds at most",
+        "Slanted hits slide along the wall anyway"
+      ],
+      "code": [
+        "float facing = Vector3DotProduct(",
+        "    Vector3Normalize(push),",
+        "    Vector3Normalize(step));",
+        "if (facing > DRONE_HEAD_ON) return;"
+      ]
+    },
+    {
+      "heading": "What the drones do not do",
+      "bullets": [
+        "They DO hit walls, crates and shut doors",
+        "They do not plan routes, and can go to and fro",
+        "They do not see, open doors or avoid each other",
+        "They do not hurt you until Week 29"
+      ],
+      "code": [
+        "world_collide(&drone->pos, DRONE_RADIUS);",
+        "doors_collide(doors, door_count,",
+        "              &drone->pos, DRONE_RADIUS);"
+      ]
+    },
+    {
+      "heading": "A cap on the frame step",
+      "bullets": [
+        "One slow frame would be one huge step",
+        "A huge step can jump clean over a wall",
+        "So no frame counts as more than 0.05 s"
+      ],
+      "code": [
+        "float dt = GetFrameTime();",
+        "return dt > FRAME_MAX ? FRAME_MAX : dt;"
+      ]
+    },
+    {
+      "heading": "Four rotors from one model",
+      "bullets": [
+        "sx and sz are signs: +1 or -1 pick a corner",
+        "0.4375 m out on X and Z, 0.1640625 m up",
+        "spin * sx * sz: neighbours turn opposite ways"
+      ],
+      "code": [
+        "for (int i = 0; i < 4; i++)",
+        "    game_draw_rotor(game, drone,",
+        "        (i & 1) ? 1.0f : -1.0f,",
+        "        (i & 2) ? 1.0f : -1.0f);"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "drone.c joins the SOURCES list",
+        "Predict: how many meshes does drone.glb hold?",
+        "HUD: Pieces: 0 / 3   Drones: 8"
+      ],
+      "code": [
+        "make",
+        "./drones",
+        "INFO: MODEL: [assets/drone.glb] ... loaded successfully",
+        "INFO:     > Meshes count: 30"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "Chase = subtract, measure, normalize, scale",
+        "One test keeps the enemy where you can see it",
+        "Reuse the collision you already wrote",
+        "Know what your code does not do",
+        "Load a model once, draw it many times"
+      ]
+    }
+  ]
+}

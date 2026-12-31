@@ -1,0 +1,139 @@
+{
+  "week": 26,
+  "slides": [
+    {
+      "type": "title",
+      "title": "THE SHOTGUN",
+      "subtitle": "Week 26 - A Model in Your Hands"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Model a pump shotgun in Blender from seven boxes",
+        "Pick a bevel that suits a small object",
+        "Say what a viewmodel is",
+        "Place the gun from forward, right and up",
+        "Read the matrix that turns it with your head",
+        "Draw it last, on a cleared depth buffer"
+      ]
+    },
+    {
+      "heading": "Seven boxes, pointing down -Z",
+      "bullets": [
+        "Receiver, Barrel, Tube - steel (MetalPlates004)",
+        "Forend, Grip, Stock - wood (Wood062)",
+        "Guard - a small steel block",
+        "The origin is in the receiver: the gun is held there",
+        "1.21 m long in Blender"
+      ],
+      "code": [
+        "add_box(\"Receiver\", (0, 0, 0),         (0.09, 0.12, 0.26), body)",
+        "add_box(\"Barrel\",   (0, 0.035, -0.45), (0.045, 0.05, 0.62), body)",
+        "add_box(\"Stock\",    (0, -0.04, 0.3),   (0.06, 0.1, 0.3),   wood)"
+      ]
+    },
+    {
+      "heading": "A fine bevel for a small thing",
+      "bullets": [
+        "A bevel cuts into both sides of an edge",
+        "1/64 m on a 0.04 m bar leaves a fifth of the face: a round rod",
+        "1/256 m leaves four fifths: a square bar, soft edges",
+        "A bevel must be small compared with its object"
+      ],
+      "code": [
+        "build_one(\"door\", build_door)             # 1/64 m",
+        "build_one(\"gun\",  build_gun, 0.00390625)  # 1/256 m"
+      ]
+    },
+    {
+      "heading": "What is a viewmodel?",
+      "bullets": [
+        "A model fixed to the camera, not to the world",
+        "It has no state: no Gun struct this week",
+        "Each frame: where is the eye, where does it look?",
+        "Then the gun belongs here - draw it there",
+        "Turn your head and the gun does not move on screen"
+      ]
+    },
+    {
+      "heading": "Forward, right and up",
+      "bullets": [
+        "f comes from yaw and pitch (player_forward)",
+        "r = f x (0, 1, 0), normalized",
+        "u = r x f",
+        "Three steps at right angles: always 0.5 m from the eye"
+      ],
+      "code": [
+        "p = eye + 0.42 * f + 0.16 * r - 0.22 * u",
+        "eye (0, 1.7, 0), yaw 0, pitch 0:",
+        "p = (0.16, 1.48, -0.42)"
+      ]
+    },
+    {
+      "heading": "One matrix turns and moves the gun",
+      "bullets": [
+        "Column 1: where the model's +X goes (right)",
+        "Column 2: where its +Y goes (up)",
+        "Column 3: where its +Z goes (back, so -f)",
+        "Column 4: where its origin goes (p)",
+        "s = 0.85 shrinks it to 1.03 m"
+      ],
+      "code": [
+        "Matrix m = { r.x*s, u.x*s, -f.x*s, p.x,",
+        "             r.y*s, u.y*s, -f.y*s, p.y,",
+        "             r.z*s, u.z*s, -f.z*s, p.z,",
+        "             0, 0, 0, 1 };"
+      ]
+    },
+    {
+      "heading": "Drawn last, depths cleared",
+      "bullets": [
+        "Muzzle 1.07 m ahead; a wall can be 0.35 m away",
+        "With the world's depths, the wall saws the gun off",
+        "Erase the depths, keep the colours",
+        "Flush the render batch first"
+      ],
+      "code": [
+        "rlDrawRenderBatchActive();",
+        "rlColorMask(false, false, false, false);",
+        "rlClearScreenBuffers();",
+        "rlColorMask(true, true, true, true);",
+        "game_draw_gun(game);"
+      ]
+    },
+    {
+      "heading": "What you get, what it costs",
+      "bullets": [
+        "No wall can cut the gun off",
+        "Depth test on: the gun's parts still hide each other",
+        "After the clear the walls' distances are gone",
+        "So nothing from the world may be drawn after the gun",
+        "The grip and stock are below the screen's edge"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "One new field, one new include, four new functions",
+        "Predict: how many meshes does gun.glb hold?",
+        "Left for Week 27: the kick, the flash, the crosshair"
+      ],
+      "code": [
+        "make",
+        "./gun",
+        "INFO: FILEIO: [assets/gun.glb] File loaded successfully",
+        "INFO:     > Meshes count: 7"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "A viewmodel is placed from the eye, fresh, every frame",
+        "Right, up and back as columns make a turn",
+        "A model's origin and facing are a promise to the code",
+        "Draw the viewmodel last, depths cleared",
+        "Leave the depth test on for the gun itself"
+      ]
+    }
+  ]
+}

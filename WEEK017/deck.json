@@ -1,0 +1,156 @@
+{
+  "week": 17,
+  "slides": [
+    {
+      "type": "title",
+      "title": "BAKED LIGHT",
+      "subtitle": "Week 17 - Lamps, Cycles and the Lightmap"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Why a game bakes its light once",
+        "Direct light, bounced light, soft shadows",
+        "What a lightmap is, and its own UV set",
+        "join_level, light_uv, add_lamps, bake_light",
+        "A real bug: local space vs world space",
+        "Run the real bake at low quality in seconds"
+      ]
+    },
+    {
+      "heading": "Why bake?",
+      "bullets": [
+        "Real-time light: fast, but flat and shadowless",
+        "A path tracer (Cycles): correct, but slow",
+        "Walls and lamps never move",
+        "So work the light out once and save a picture",
+        "The game only reads the picture"
+      ]
+    },
+    {
+      "heading": "Direct and indirect light",
+      "bullets": [
+        "Direct: lamp straight to surface",
+        "Indirect: light that has bounced",
+        "Each bounce is weaker and picks up colour",
+        "The ceiling is lit by bounced light only",
+        "A lamp with a size gives soft shadows"
+      ],
+      "code": [
+        "scene.cycles.max_bounces = 0   # ceiling is black",
+        "scene.cycles.max_bounces = 8   # ceiling appears"
+      ]
+    },
+    {
+      "heading": "The lightmap",
+      "bullets": [
+        "A texture that holds light, not colour",
+        "Game: surface colour x light",
+        "Needs UVs where no two faces overlap",
+        "UVMap tiles (TEXCOORD_0)",
+        "Light is private, 0 to 1 (TEXCOORD_1)"
+      ],
+      "code": [
+        "floor in UVMap: -2.083 .. 6.417  (tiles)",
+        "floor in Light:  0.003 .. 0.347  (private)"
+      ]
+    },
+    {
+      "heading": "join_level and the bug",
+      "bullets": [
+        "194 boxes become one mesh",
+        "hidden_face drops what nobody can see",
+        "Corners are stored relative to the origin",
+        "Apply transforms first, or the floor is deleted"
+      ],
+      "code": [
+        "bpy.ops.object.join()",
+        "bpy.ops.object.transform_apply(...)",
+        "before: 7883 of 9660 faces deleted, floor gone",
+        "after:   227 of 9660 faces deleted, floor kept"
+      ]
+    },
+    {
+      "heading": "Lamps and Cycles",
+      "bullets": [
+        "One 700 W area lamp per room, shining down",
+        "One 70 W lamp shining up onto the panel",
+        "Cycles on the GPU through Metal",
+        "192 samples, denoised, 8 bounces",
+        "World strength 0: no sky light leaks in"
+      ],
+      "code": [
+        "lamp.location = (cx, 3.8125, cz)",
+        "lamp.rotation_euler = (turn * math.pi / 2, 0, 0)"
+      ]
+    },
+    {
+      "heading": "The bake",
+      "bullets": [
+        "Bake writes to the active image node",
+        "All eight materials share one picture",
+        "DIFFUSE with DIRECT and INDIRECT, no COLOR",
+        "margin=8 spreads island edges into the gaps"
+      ],
+      "code": [
+        "mat.node_tree.nodes.active = node",
+        "bpy.ops.object.bake(type=\"DIFFUSE\",",
+        "    pass_filter={\"DIRECT\", \"INDIRECT\"}, margin=8)"
+      ]
+    },
+    {
+      "heading": "LIGHT_RANGE",
+      "bullets": [
+        "A PNG cannot hold a value above 1.0",
+        "Baked light goes well above 1.0",
+        "Divide by 4.0 before saving",
+        "The shader multiplies by 4.0 again",
+        "The two numbers must match"
+      ],
+      "code": [
+        "rgb /= LIGHT_RANGE          # build_level.py",
+        "pow(texture(lightmap, uv2).rgb, vec3(2.2))",
+        "    * LIGHT_RANGE           // level.fs"
+      ]
+    },
+    {
+      "heading": "Run it: a quick bake",
+      "bullets": [
+        "Same pipeline: 1024 pixels, 16 samples",
+        "Everything is written to WEEK017/out",
+        "Predict: is the median light the same?"
+      ],
+      "code": [
+        "make",
+        "lightmap faces 9433",
+        "percentiles 10/50/90/99/max",
+        "[0.0328, 0.2409, 1.1189, 4.5566, 43.7256]",
+        "light read back: median 0.2410, brightest 4.0001"
+      ]
+    },
+    {
+      "heading": "What baking cannot do",
+      "bullets": [
+        "Baked light never changes",
+        "Doors and drones cast no baked shadow",
+        "Shiny highlights cannot be baked",
+        "Moving props are lit in the shader (Week 18)"
+      ]
+    },
+    {
+      "heading": "In the Python console (Week 17a)",
+      "bullets": [
+        "No LLDB: Python is not compiled",
+        "Blender --background --python-console",
+        "Run one function, then look inside the level"
+      ],
+      "code": [
+        ">>> level = bl.join_level()",
+        ">>> bl.light_uv(level)",
+        "lightmap faces 9433",
+        ">>> [uv.name for uv in level.data.uv_layers]",
+        "['UVMap', 'Light']"
+      ]
+    }
+  ]
+}

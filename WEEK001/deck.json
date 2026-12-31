@@ -1,0 +1,154 @@
+{
+  "week": 1,
+  "slides": [
+    {
+      "type": "title",
+      "title": "YOUR WORKSHOP",
+      "subtitle": "Week 1 - Tools and Your First Program"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "What a program and a compiler are",
+        "Move around in the Terminal",
+        "Install cc, make and lldb",
+        "Read a first C program in three files",
+        "Build it, run it, break it, fix it",
+        "Stop it on a line in LLDB"
+      ]
+    },
+    {
+      "heading": "Where the book is going",
+      "bullets": [
+        "A first-person 3D game, written by you",
+        "Four rooms, doors, drones, a shotgun",
+        "Collect every piece and reach the exit",
+        "Built from small parts: none over 8 lines",
+        "Today: one line of text"
+      ]
+    },
+    {
+      "heading": "What a program is",
+      "bullets": [
+        "A list of orders for the processor",
+        "The processor reads only machine code",
+        "You write source code in C",
+        "The compiler translates it"
+      ],
+      "code": [
+        "main.c works.c  ->  cc  ->  works",
+        "source code       compiler  executable"
+      ]
+    },
+    {
+      "heading": "The Terminal",
+      "bullets": [
+        "A window where you type commands",
+        "The shell reads each line you type",
+        "Tab finishes names, up arrow repeats"
+      ],
+      "code": [
+        "pwd      where am I?",
+        "ls       what is here?",
+        "cd NAME  go into a folder",
+        "cd ..    go up one folder"
+      ]
+    },
+    {
+      "heading": "Install the tools",
+      "bullets": [
+        "One command installs all three",
+        "Ask each tool for its version to check"
+      ],
+      "code": [
+        "xcode-select --install",
+        "cc --version",
+        "make --version",
+        "lldb --version"
+      ]
+    },
+    {
+      "heading": "Three files from day one",
+      "bullets": [
+        "works.h - the menu: what can be called",
+        "works.c - the kitchen: the body",
+        "main.c - the customer: where it starts"
+      ],
+      "code": [
+        "void works_hello(void);      /* works.h */",
+        "#include \"works.h\"           /* works.c, main.c */"
+      ]
+    },
+    {
+      "heading": "The body: works.c",
+      "bullets": [
+        "printf prints a string",
+        "\\n ends the line",
+        "A semicolon ends the statement"
+      ],
+      "code": [
+        "void works_hello(void)",
+        "{",
+        "    printf(\"All your tools work.\\n\");",
+        "}"
+      ]
+    },
+    {
+      "heading": "The start: main.c",
+      "bullets": [
+        "Every program starts in main",
+        "main calls works_hello",
+        "return 0 means all went well"
+      ],
+      "code": [
+        "int main(void)",
+        "{",
+        "    works_hello();",
+        "    return 0;",
+        "}"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "make reads the Makefile",
+        "It runs the compiler for you",
+        "./ means: the file right here"
+      ],
+      "code": [
+        "make",
+        "cc -std=c17 -Wall -Wextra main.c works.c -o works",
+        "./works",
+        "All your tools work."
+      ]
+    },
+    {
+      "heading": "When the compiler says no",
+      "bullets": [
+        "It names the file, the line, the column",
+        "Fix the first message first",
+        "Silence means success"
+      ],
+      "code": [
+        "works.c:16:37: error: expected ';' after expression",
+        "1 error generated."
+      ]
+    },
+    {
+      "heading": "A first look at LLDB",
+      "bullets": [
+        "Build with -g, then open the program",
+        "A breakpoint says: stop here",
+        "next runs one line, step goes into a call",
+        "Week 1a: bt and finish"
+      ],
+      "code": [
+        "cc -g main.c works.c -o works",
+        "lldb ./works",
+        "(lldb) breakpoint set --name main",
+        "(lldb) run",
+        "(lldb) next"
+      ]
+    }
+  ]
+}

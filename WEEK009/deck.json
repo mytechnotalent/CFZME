@@ -1,0 +1,165 @@
+{
+  "week": 9,
+  "slides": [
+    {
+      "type": "title",
+      "title": "STRINGS AND TEXT",
+      "subtitle": "Week 9 - Words in the Machine"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "A string is an array of char",
+        "It ends in a zero byte",
+        "Measure it, compare it, copy it safely",
+        "Build text from numbers",
+        "Letters are numbers",
+        "Read a line from the keyboard"
+      ]
+    },
+    {
+      "heading": "A string is bytes",
+      "bullets": [
+        "One char is one byte",
+        "The zero byte marks the end",
+        "\"Ada\" is 3 characters and 4 bytes"
+      ],
+      "code": [
+        "char name[16] = \"Ada\";",
+        "",
+        "  [0] 'A' = 65",
+        "  [1] 'd' = 100",
+        "  [2] 'a' = 97",
+        "  [3] '\\0' = 0"
+      ]
+    },
+    {
+      "heading": "Two ways to hold a string",
+      "bullets": [
+        "An array: bytes you own and may change",
+        "A pointer: text you may only read",
+        "Always write the const"
+      ],
+      "code": [
+        "char name[16] = \"Ada\";",
+        "const char *title = \"C From Zero\";",
+        "",
+        "sizeof name:   16",
+        "sizeof title:  8"
+      ]
+    },
+    {
+      "heading": "Measuring: walk to the zero",
+      "bullets": [
+        "Length: characters before the zero byte",
+        "Size: bytes in the buffer",
+        "strlen does the same walk"
+      ],
+      "code": [
+        "int count = 0;",
+        "while (text[count] != '\\0') {",
+        "    count++;",
+        "}",
+        "return count;"
+      ]
+    },
+    {
+      "heading": "Comparing: strcmp, not ==",
+      "bullets": [
+        "== compares addresses",
+        "strcmp compares the characters",
+        "It hands back 0 for a match"
+      ],
+      "code": [
+        "int greeting_same(const char *a, const char *b)",
+        "{",
+        "    return strcmp(a, b) == 0;",
+        "}"
+      ]
+    },
+    {
+      "heading": "Copying without an overflow",
+      "bullets": [
+        "strcpy never checks the room",
+        "Copy at most size - 1 characters",
+        "Put the zero byte in the last box"
+      ],
+      "code": [
+        "strncpy(dest, src, size - 1);",
+        "dest[size - 1] = '\\0';",
+        "",
+        "Long name:  Bartholomew Max (15 kept)"
+      ]
+    },
+    {
+      "heading": "Building text from numbers",
+      "bullets": [
+        "snprintf is printf into a buffer",
+        "It never overflows",
+        "It always ends the string"
+      ],
+      "code": [
+        "snprintf(line, size,",
+        "    \"Pieces: %d / %d   Drones: %d\",",
+        "    have, total, drones);",
+        "",
+        "Pieces: 0 / 3   Drones: 8"
+      ]
+    },
+    {
+      "heading": "Letters are numbers",
+      "bullets": [
+        "ASCII gives every character a number",
+        "'A' is 65 and 'a' is 97",
+        "Small letter to capital: one line of math"
+      ],
+      "code": [
+        "if (c >= 'a' && c <= 'z') return c - 'a' + 'A';",
+        "return c;",
+        "",
+        "Shouted: YOU WIN"
+      ]
+    },
+    {
+      "heading": "Reading a line",
+      "bullets": [
+        "fgets is told the size of the buffer",
+        "It keeps the new line from Return",
+        "Trim it with a zero byte"
+      ],
+      "code": [
+        "fgets(name, size, stdin);",
+        "",
+        "What is your name? Kevin",
+        "Hello, Kevin! Welcome to C."
+      ]
+    },
+    {
+      "heading": "Strings in the finished game",
+      "bullets": [
+        "TextFormat builds the HUD text",
+        "DrawText puts it on the screen",
+        "Every file the game loads is named by a string"
+      ],
+      "code": [
+        "DrawText(TextFormat(\"Score: %d\", game->score),",
+        "         240, 84, 22, RAYWHITE);",
+        "game->drone = game_prop_model(\"assets/drone.glb\");"
+      ]
+    },
+    {
+      "heading": "In LLDB (Week 9a)",
+      "bullets": [
+        "p name[3] - find the zero byte",
+        "p/d name[0] - a letter as a number",
+        "memory read - the raw bytes"
+      ],
+      "code": [
+        "(lldb) p name[3]",
+        "(char) '\\0'",
+        "(lldb) p/d name[0]",
+        "(char) 65"
+      ]
+    }
+  ]
+}

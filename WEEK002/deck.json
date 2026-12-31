@@ -1,0 +1,158 @@
+{
+  "week": 2,
+  "slides": [
+    {
+      "type": "title",
+      "title": "NUMBERS AND WORDS",
+      "subtitle": "Week 2 - Variables, Types, and Printing Values"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Make a variable: a named box in memory",
+        "Declare, assign and initialize",
+        "Pick a type: int, float, double, char",
+        "Measure a type with sizeof",
+        "Print values with printf",
+        "Do math, and know why 7 / 2 is 3"
+      ]
+    },
+    {
+      "heading": "A variable is a named box",
+      "bullets": [
+        "Name - the word you write to use it",
+        "Type - the kind of value it holds",
+        "Value - what is in it right now",
+        "A box with no value yet holds junk"
+      ],
+      "code": [
+        "int score;          /* declare    */",
+        "score = 250;        /* assign     */",
+        "int health = 100;   /* initialize */"
+      ]
+    },
+    {
+      "heading": "= means store, not equals",
+      "bullets": [
+        "The right side is worked out first",
+        "The answer is stored on the left",
+        "The old value is gone"
+      ],
+      "code": [
+        "int health = 100;",
+        "health = health - 35;",
+        "/* health is now 65 */"
+      ]
+    },
+    {
+      "heading": "Four types",
+      "bullets": [
+        "int - a whole number, for counting",
+        "float - a fraction, about 7 digits",
+        "double - a fraction, about 15 digits",
+        "char - one character, really a number"
+      ],
+      "code": [
+        "int health = 100;",
+        "float speed = 4.5f;",
+        "double pi_big = 3.141592653589793;",
+        "char grade = 'A';"
+      ]
+    },
+    {
+      "heading": "How big is each box?",
+      "bullets": [
+        "Memory is counted in bytes",
+        "sizeof asks the compiler for the size",
+        "Print the answer with %zu"
+      ],
+      "code": [
+        "char: 1 byte",
+        "int: 4 bytes",
+        "float: 4 bytes",
+        "double: 8 bytes"
+      ]
+    },
+    {
+      "heading": "Printing with printf",
+      "bullets": [
+        "%d - an int",
+        "%f and %.2f - a float or a double",
+        "%c - a char",
+        "%zu - a size",
+        "The specifier must match the type"
+      ],
+      "code": [
+        "printf(\"Health: %d\\n\", health);",
+        "printf(\"Speed: %.2f\\n\", speed);",
+        "printf(\"Grade: %c\\n\", grade);"
+      ]
+    },
+    {
+      "heading": "Doing math",
+      "bullets": [
+        "+  -  *  /  and % for the remainder",
+        "* / % go before + and -",
+        "Brackets go first of all"
+      ],
+      "code": [
+        "250 + 7 * 10      is 320",
+        "(250 + 7) * 10    is 2570"
+      ]
+    },
+    {
+      "heading": "Two kinds of division",
+      "bullets": [
+        "int / int throws the fraction away",
+        "float / float keeps it",
+        "% gives what is left over"
+      ],
+      "code": [
+        "7 / 2          is 3",
+        "7 % 2          is 1",
+        "7.0f / 2.0f    is 3.5"
+      ]
+    },
+    {
+      "heading": "Every box has a limit",
+      "bullets": [
+        "A char holds -128 to 127",
+        "An int holds about 2 billion each way",
+        "Past the limit is overflow",
+        "Pick a type that is big enough"
+      ],
+      "code": [
+        "char small = 127;",
+        "small = small + 1;",
+        "One more: -128"
+      ]
+    },
+    {
+      "heading": "Names and const",
+      "bullets": [
+        "Letters, digits and _ only",
+        "Never start with a digit",
+        "A good name says what the value means",
+        "const locks a value"
+      ],
+      "code": [
+        "const int coin_points = 10;",
+        "coin_points = 25;",
+        "error: cannot assign to variable"
+      ]
+    },
+    {
+      "heading": "In LLDB (Week 2a)",
+      "bullets": [
+        "frame variable - show every box",
+        "p - print a value or a sum",
+        "x - read the bytes in a box",
+        "expr - change a value as it runs"
+      ],
+      "code": [
+        "(lldb) x/4xb &health",
+        "0x16fdfe5dc: 0x64 0x00 0x00 0x00"
+      ]
+    }
+  ]
+}

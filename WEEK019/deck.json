@@ -1,0 +1,147 @@
+{
+  "week": 19,
+  "slides": [
+    {
+      "type": "title",
+      "title": "SOLID WALLS",
+      "subtitle": "Week 19 - Boxes, Circles and Collision"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Why a game does not collide with its picture",
+        "The player as a circle, a wall as a box",
+        "Grow the box, shrink the player to a point",
+        "Read every line of box.h and box.c",
+        "Read the table of 31 boxes that Blender printed",
+        "Why sliding along a wall comes for free"
+      ]
+    },
+    {
+      "heading": "Two copies of the level",
+      "bullets": [
+        "The picture: 18,866 triangles, for your eyes",
+        "The collision copy: 31 boxes, for your feet",
+        "31 rows of 4 floats is 496 bytes",
+        "Both come from the same Blender numbers"
+      ]
+    },
+    {
+      "heading": "The world from above",
+      "bullets": [
+        "Collision is flat: X and Z only, no height",
+        "The player is a circle of radius 0.35 m",
+        "A wall is an axis-aligned box: four numbers"
+      ],
+      "code": [
+        "typedef struct Box {",
+        "    float min_x;",
+        "    float min_z;",
+        "    float max_x;",
+        "    float max_z;",
+        "} Box;"
+      ]
+    },
+    {
+      "heading": "The one trick",
+      "bullets": [
+        "Circle in a rectangle? Awkward",
+        "Grow the box by the radius: now test a point",
+        "On an edge counts as outside: no jitter"
+      ],
+      "code": [
+        "float lx = box.min_x - radius;",
+        "float hx = box.max_x + radius;   // lz, hz the same",
+        "if (pos->x <= lx || pos->x >= hx ||",
+        "    pos->z <= lz || pos->z >= hz) {",
+        "    return;",
+        "}"
+      ]
+    },
+    {
+      "heading": "Out by the shortest way",
+      "bullets": [
+        "px, pz: depth to the nearer X edge, Z edge",
+        "Leave along the smaller: ONE coordinate changes"
+      ],
+      "code": [
+        "float px = fminf(pos->x - lx, hx - pos->x);",
+        "float pz = fminf(pos->z - lz, hz - pos->z);",
+        "if (px < pz) {",
+        "    pos->x = (pos->x - lx < hx - pos->x) ? lx : hx;",
+        "}",
+        "else {",
+        "    pos->z = (pos->z - lz < hz - pos->z) ? lz : hz;",
+        "}"
+      ]
+    },
+    {
+      "heading": "The 31 boxes",
+      "bullets": [
+        "11 wall pieces, 16 crates, 3 pedestals, 1 pillar",
+        "Walls are split round each doorway",
+        "The gap is 1.125 m each side: the post is solid",
+        "print_solids in build_level.py printed the rows"
+      ],
+      "code": [
+        "{ -6.0f, -6.5f, -1.125f, -6.0f },  // left piece",
+        "{ 1.125f, -6.5f, 6.0f, -6.0f },    // right piece",
+        "print(f\"{{ {x0}f, {z0}f, {x1}f, {z1}f }},\")"
+      ]
+    },
+    {
+      "heading": "One loop, one new line",
+      "bullets": [
+        "world_collide tries every box, every frame",
+        "player_walk knows nothing about walls",
+        "Move first, fix afterwards, then draw"
+      ],
+      "code": [
+        "for (int i = 0; i < WORLD_BOX_COUNT; i++) {",
+        "    box_push(WORLD_BOXES[i], pos, radius);",
+        "}",
+        "player_walk(&game->player, dt);",
+        "world_collide(&game->player.position,",
+        "              PLAYER_RADIUS);"
+      ]
+    },
+    {
+      "heading": "Sliding is free",
+      "bullets": [
+        "Walk into a wall at a slant",
+        "The push-out cancels the part INTO the wall",
+        "The part ALONG the wall is kept",
+        "Real run: x is held, z keeps moving"
+      ],
+      "code": [
+        "walked   x=-5.697141 z=1.292893",
+        "collided x=-5.650000 z=1.292893",
+        "walked   x=-5.697141 z=1.245752",
+        "collided x=-5.650000 z=1.245752"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "Hold W from the start: the pedestal stops you",
+        "Predict: where does z stop? The face is at -2.5"
+      ],
+      "code": [
+        "make",
+        "./walk",
+        "walked   z=-2.200001",
+        "collided z=-2.150000"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "Collide with a simple hidden copy, not the picture",
+        "Grow the box and the circle becomes a point",
+        "Change one coordinate: sliding comes free",
+        "Let the script that builds the walls print the table",
+        "Know the limits: square corners, small steps"
+      ]
+    }
+  ]
+}

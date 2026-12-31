@@ -1,0 +1,158 @@
+{
+  "week": 27,
+  "slides": [
+    {
+      "type": "title",
+      "title": "PULL THE TRIGGER",
+      "subtitle": "Week 27 - Cooldowns, an Aim Cone and the Dot Product"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Say 'not too often' with a countdown timer",
+        "Read every line of the weapon module",
+        "Work out a dot product by hand",
+        "Turn 0.95 into an 18 degree aim cone",
+        "Decide a hit with no bullet at all",
+        "Stop shots at walls and shut doors"
+      ]
+    },
+    {
+      "heading": "A shot is four questions",
+      "bullets": [
+        "May the gun fire? - the cooldown timer",
+        "What did it hit? - the aim cone",
+        "What do you hear? - sfx.shotgun",
+        "What do you see? - a kick and a flash",
+        "Hitscan: decided on the frame of the click"
+      ]
+    },
+    {
+      "heading": "The countdown timer",
+      "bullets": [
+        "Set it on the action; subtract dt every frame",
+        "Stop at zero: clamp, so the math stays safe",
+        "Ready means the cooldown is at zero"
+      ],
+      "code": [
+        "static float weapon_lower(float timer, float dt)",
+        "{",
+        "    timer -= dt;",
+        "    return timer < 0.0f ? 0.0f : timer;",
+        "}"
+      ]
+    },
+    {
+      "heading": "Two timers, one gun",
+      "bullets": [
+        "cooldown 0.55 s: about 33 frames, 1.8 shots a second",
+        "muzzle 0.06 s: the flash is drawn on 4 frames",
+        "weapon_ready asks; weapon_shoot does"
+      ],
+      "code": [
+        "void weapon_shoot(Weapon *weapon)",
+        "{",
+        "    weapon->cooldown = WEAPON_COOLDOWN;",
+        "    weapon->muzzle = WEAPON_MUZZLE;",
+        "}"
+      ]
+    },
+    {
+      "heading": "The dot product",
+      "bullets": [
+        "Multiply the matching components, then add",
+        "For unit vectors: how alike two directions are",
+        "+1 the same, 0 square, -1 opposite",
+        "It is the cosine of the angle between them"
+      ],
+      "code": [
+        "a . b = ax*bx + ay*by + az*bz",
+        "(1, 0) . (1, 0)     =  1",
+        "(1, 0) . (0.8, 0.6) =  0.8",
+        "(1, 0) . (0, 1)     =  0",
+        "(1, 0) . (-1, 0)    = -1"
+      ]
+    },
+    {
+      "heading": "The aim cone",
+      "bullets": [
+        "acos(0.95) = 18.19 degrees from the aim",
+        "Range 16 m; the cone is 5.26 m in radius there",
+        "A bigger threshold is a narrower cone"
+      ],
+      "code": [
+        "Vector3 to = Vector3Subtract(drone->pos, from);",
+        "float dist = Vector3Length(to);",
+        "if (dist > DRONE_SHOOT_RANGE || dist < 0.001f) return 0;",
+        "return Vector3DotProduct(Vector3Scale(to, 1.0f / dist),",
+        "                         aim) > DRONE_SHOOT_DOT;"
+      ]
+    },
+    {
+      "heading": "One shot by hand",
+      "bullets": [
+        "Eye (0, 1.7, 0); drone 1 at (3, 1.4, -5)",
+        "to = (3, -0.3, -5); dist = 5.8387",
+        "Yaw 0: dot 0.8564 - a miss",
+        "Yaw 0.2: dot 0.9414 - a near miss",
+        "Yaw 0.5: dot 0.9979 - a hit"
+      ]
+    },
+    {
+      "heading": "Walls and shut doors stop shots",
+      "bullets": [
+        "Follow the line from the eye to the drone",
+        "Cut it by x, then by z: is anything left?",
+        "11 wall boxes and every shut door block",
+        "Of the drones in sight, the nearest dies",
+        "Crates do not block: you shoot over them"
+      ],
+      "code": [
+        "float a = (lo - start) / step, b = (hi - start) / step;",
+        "*enter = fmaxf(*enter, fminf(a, b));",
+        "*leave = fminf(*leave, fmaxf(a, b));",
+        "return *enter <= *leave;"
+      ]
+    },
+    {
+      "heading": "The click",
+      "bullets": [
+        "IsMouseButtonPressed: true for one frame",
+        "A click during the cooldown is thrown away",
+        "A miss still costs the full cooldown"
+      ],
+      "code": [
+        "if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT)",
+        "    || !weapon_ready(&game->weapon)) return;",
+        "weapon_shoot(&game->weapon);",
+        "PlaySound(game->sfx.shotgun);",
+        "Vector3 aim = player_forward(&game->player);",
+        "drones_shoot(drones, count, doors, door_count,",
+        "             position, aim);"
+      ]
+    },
+    {
+      "heading": "The kick and the flash",
+      "bullets": [
+        "One timer says when to fire and where the gun is",
+        "The gun jumps back 3.3 cm, then slides forward",
+        "A solid core, then a see-through glow"
+      ],
+      "code": [
+        "float reach = 0.42f - game->weapon.cooldown * 0.06f;",
+        "DrawSphere(tip, 0.05f, (Color){ 255, 245, 200, 255 });",
+        "DrawSphere(tip, 0.09f, (Color){ 255, 180, 60, 150 });"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "A cooldown is one float that counts down by dt",
+        "Clamp a timer and you can use it in arithmetic",
+        "Dot above 0.95 means within 18 degrees",
+        "'To minus from', then normalize",
+        "A shot needs the cone and line of sight"
+      ]
+    }
+  ]
+}

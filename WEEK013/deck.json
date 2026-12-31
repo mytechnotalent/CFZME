@@ -1,0 +1,152 @@
+{
+  "week": 13,
+  "slides": [
+    {
+      "type": "title",
+      "title": "MEET BLENDER",
+      "subtitle": "Week 13 - Your First Box, by Hand and by Script"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Install Blender and check its version",
+        "Find your way round the window and the 3D view",
+        "Add, size and place a box with typed numbers",
+        "Why binary fractions, and why Y is up",
+        "Read a first Python script",
+        "Load and draw a model in C"
+      ]
+    },
+    {
+      "heading": "Blender makes, C shows",
+      "bullets": [
+        "Nobody types a building into a C file",
+        "Model it in Blender, by hand or by script",
+        "Export one .glb file",
+        "LoadModel reads it, DrawModel draws it"
+      ]
+    },
+    {
+      "heading": "By hand: the keys",
+      "bullets": [
+        "Shift+A adds; X deletes; N shows the numbers",
+        "G moves, S scales, R rotates - then type a number",
+        "Ctrl+A, Scale bakes the size into the mesh",
+        "Tab switches Edit Mode on and off",
+        "A key goes to the editor under the pointer"
+      ]
+    },
+    {
+      "heading": "Binary fractions are exact",
+      "bullets": [
+        "1/2, 1/4, 1/8 fit a float with nothing left over",
+        "1/10 does not: it never ends in binary",
+        "Exact numbers make faces meet and halves mirror"
+      ],
+      "code": [
+        "python3 -c \"print(0.1 + 0.2 == 0.3)\"",
+        "False",
+        "python3 -c \"print(0.125 + 0.25 == 0.375)\"",
+        "True"
+      ]
+    },
+    {
+      "heading": "Y is up, everywhere",
+      "bullets": [
+        "Blender's window draws Z as up",
+        "raylib and glTF use Y as up",
+        "This project builds with Y up from the start",
+        "Export with +Y Up off: export_yup=False",
+        "One number in Blender, in the file and in C"
+      ]
+    },
+    {
+      "heading": "Python in one slide",
+      "bullets": [
+        "Indentation marks a block; no braces",
+        "A tuple is a fixed row of values",
+        "Type hints are notes, not rules"
+      ],
+      "code": [
+        "def half(length: float) -> float:",
+        "    \"\"\"Return half of a length.\"\"\"",
+        "    return length / 2.0",
+        "",
+        "for k in range(3):",
+        "    print(half(SIZE[k]))"
+      ]
+    },
+    {
+      "heading": "add_box, line by line",
+      "bullets": [
+        "A 1 m cube at the center you ask for",
+        "data.transform moves the real vertices",
+        "BOXES records every box's two corners"
+      ],
+      "code": [
+        "bpy.ops.mesh.primitive_cube_add(",
+        "    size=1.0, location=location)",
+        "box = bpy.context.active_object",
+        "box.data.transform(Matrix.Diagonal(",
+        "    (size[0], size[1], size[2], 1.0)))",
+        "BOXES.append((name, lo, hi))"
+      ]
+    },
+    {
+      "heading": "Load, draw, unload",
+      "bullets": [
+        "Load once, after the window opens",
+        "Draw every frame, inside BeginMode3D",
+        "Unload once, before the window closes"
+      ],
+      "code": [
+        "game->model = LoadModel(path);",
+        "DrawModel(game->model,",
+        "          (Vector3){ 0.0f, 0.0f, 0.0f },",
+        "          1.0f, WHITE);",
+        "UnloadModel(game->model);"
+      ]
+    },
+    {
+      "heading": "argc and argv",
+      "bullets": [
+        "argc counts the words of the command line",
+        "argv[0] is the program; yours start at argv[1]",
+        "Check argc before you read argv[1]"
+      ],
+      "code": [
+        "const char *game_model_path(int argc,",
+        "                            char *argv[])",
+        "{",
+        "    if (argc > 1) return argv[1];",
+        "    return GAME_MODEL;",
+        "}"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "Blender runs the script with no window",
+        "Predict: how many meshes for three boxes?"
+      ],
+      "code": [
+        "Blender --background --python build_box.py",
+        "make",
+        "./viewer",
+        "INFO:     > Meshes count: 3",
+        "INFO:     > Materials count: 3 (+1 default)"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "One unit is one meter, in Blender and in C",
+        "Type numbers; use only binary fractions",
+        "Keep the true size in the mesh, scale at 1",
+        "A script is the hand steps written down",
+        "Read a traceback from the bottom line up",
+        "Every LoadModel has its UnloadModel"
+      ]
+    }
+  ]
+}

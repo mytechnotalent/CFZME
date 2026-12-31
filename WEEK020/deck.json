@@ -1,0 +1,134 @@
+{
+  "week": 20,
+  "slides": [
+    {
+      "type": "title",
+      "title": "DOORS",
+      "subtitle": "Week 20 - A Sliding Blast Door You Open with E"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Model a blast door in Blender from three boxes",
+        "Fit it to the cased doorway, thinner than the wall",
+        "Describe a door in C with four values",
+        "Toggle the nearest door with E",
+        "Slide it smoothly with easing",
+        "Make a shut door solid with box_push"
+      ]
+    },
+    {
+      "heading": "A door is three things",
+      "bullets": [
+        "A model - the shape you see (door.glb)",
+        "A state - four numbers in a struct",
+        "A rule - shut doors are solid",
+        "The model never changes; only the state does"
+      ]
+    },
+    {
+      "heading": "Three boxes, one center",
+      "bullets": [
+        "Slab, Panel, Lock - each smaller and thicker",
+        "Each box is sunk through the one below",
+        "No two faces share a plane: no z-fighting",
+        "check_coplanar proves it on every build"
+      ],
+      "code": [
+        "add_box(\"Slab\",  C, (2.5,  2.9375, 0.25),   plates)",
+        "add_box(\"Panel\", C, (1.75, 2.25,   0.3125), trim)",
+        "add_box(\"Lock\",  C, (0.25, 0.25,   0.375),  eye)",
+        "check_coplanar()    # C is the center (0, 0, 0)"
+      ]
+    },
+    {
+      "heading": "Fitting the doorway",
+      "bullets": [
+        "Rough opening: 2.5 m wide, 3.0 m tall",
+        "Clear opening inside the casing: 2.25 m wide",
+        "Slab is 2.5 m wide: it tucks behind each post",
+        "Slab is 0.25 m thick; the wall is 0.5 m",
+        "An open door hides completely inside the wall"
+      ]
+    },
+    {
+      "heading": "The Door struct",
+      "bullets": [
+        "open - where the door is now, 0.0 to 1.0",
+        "target - where it is heading, 0 or 1",
+        "E changes target; the update moves open"
+      ],
+      "code": [
+        "typedef struct Door {",
+        "    Vector3 center;",
+        "    int along_x;",
+        "    float open;",
+        "    int target;",
+        "} Door;"
+      ]
+    },
+    {
+      "heading": "Nearest door, then toggle",
+      "bullets": [
+        "Keep the best so far; start best at -1",
+        "Start best_dist at DOOR_RANGE: reach for free",
+        "Toggle flips target and nothing else"
+      ],
+      "code": [
+        "int n = door_nearest(doors, count, player);",
+        "if (n < 0) return 0;",
+        "doors[n].target = doors[n].target ? 0 : 1;",
+        "return 1;"
+      ]
+    },
+    {
+      "heading": "Easing: two lines of animation",
+      "bullets": [
+        "Add a fraction of the remaining gap each frame",
+        "Fast at first, gentle at the end",
+        "fminf keeps a long frame from overshooting"
+      ],
+      "code": [
+        "float goal = (float)door->target;",
+        "door->open += (goal - door->open)",
+        "              * fminf(1.0f, dt * 4.0f);"
+      ]
+    },
+    {
+      "heading": "Solid when shut, drawn where it is",
+      "bullets": [
+        "A shut door is one more box for box_push",
+        "Slab position = center + open * DOOR_W",
+        "One model, four draws, 0 or 90 degrees"
+      ],
+      "code": [
+        "if (doors[i].open < 0.5f)",
+        "    box_push(door_box(doors[i]), pos, r);",
+        "float angle = door.along_x ? 0.0f : 90.0f;"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "main.c steps into ../engine for the assets",
+        "Predict: how many meshes does door.glb hold?"
+      ],
+      "code": [
+        "make",
+        "./doors",
+        "INFO: MODEL: [assets/door.glb] ... loaded successfully",
+        "INFO:     > Meshes count: 3"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "Keep 'where it is' apart from 'where it is going'",
+        "Easing is one line; limit the fraction to 1",
+        "Reuse the collision you already wrote",
+        "Never let two faces share a plane",
+        "Make a moving part thinner than what hides it"
+      ]
+    }
+  ]
+}

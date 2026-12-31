@@ -1,0 +1,141 @@
+{
+  "week": 24,
+  "slides": [
+    {
+      "type": "title",
+      "title": "BUILDING THE ENEMY",
+      "subtitle": "Week 24 - A Quadcopter Drone in Blender"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Name the parts of a quadcopter, in meters",
+        "Build round parts: add_cyl, add_ring, add_ball",
+        "Turn a box 45 degrees to make a boom",
+        "Symmetry by construction: signs of +1 and -1",
+        "Why the rotor is its own model",
+        "Why own_uv stops the grey streaks",
+        "Load and draw both models in C"
+      ]
+    },
+    {
+      "heading": "The parts of the drone",
+      "bullets": [
+        "Middle: hull, lid, puck, belly, camera ball, lens",
+        "Each corner: boom, motor, bell, LED, leg, foot",
+        "6 + 4 x 6 = 30 parts, 4 materials",
+        "Motors at 0.4375 m along X and along Z",
+        "Every size is a multiple of 1/64 m"
+      ]
+    },
+    {
+      "heading": "A helper for round parts",
+      "bullets": [
+        "A new cylinder points along Blender's Z",
+        "A quarter turn about X stands it up on Y",
+        "own_uv says: keep Blender's own UV map"
+      ],
+      "code": [
+        "bpy.ops.mesh.primitive_cylinder_add(",
+        "    radius=radius, depth=depth,",
+        "    location=location, vertices=24)",
+        "cyl.rotation_euler = (math.pi / 2.0, 0.0, 0.0)",
+        "cyl[\"own_uv\"] = True"
+      ]
+    },
+    {
+      "heading": "Symmetry by construction",
+      "bullets": [
+        "One function builds a corner from two signs",
+        "Multiply by -1 to mirror: nothing else changes",
+        "Never place a matching part by eye"
+      ],
+      "code": [
+        "mx, mz = sx * MOTOR_OFF, sz * MOTOR_OFF",
+        "",
+        "for sx in (-1.0, 1.0):",
+        "    for sz in (-1.0, 1.0):",
+        "        drone_corner(mats, sx, sz)"
+      ]
+    },
+    {
+      "heading": "A boom is a box turned 45 degrees",
+      "bullets": [
+        "Centered halfway out to the motor",
+        "Opposite corners share the same angle",
+        "Both ends are sunk: one in the hull, one in the motor"
+      ],
+      "code": [
+        "mid = MOTOR_OFF / 2.0",
+        "boom = bl.add_box(name, (sx * mid, 0.0, sz * mid),",
+        "                  (0.625, 0.0625, 0.09375), material)",
+        "boom.rotation_euler = (",
+        "    0.0, -sx * sz * math.pi / 4.0, 0.0)"
+      ]
+    },
+    {
+      "heading": "The rotor is its own model",
+      "bullets": [
+        "A model is drawn with one position and one turn",
+        "To spin on its own, a part must be its own file",
+        "One rotor.glb, drawn four times",
+        "Built centered on its spin axis",
+        "Bevel 1/256 m: the blade is only 1/64 m thick"
+      ]
+    },
+    {
+      "heading": "The bug of the grey streaks",
+      "bullets": [
+        "uv_box reads the face normal in the object's space",
+        "It reads positions in world space",
+        "A cylinder turned 90 degrees: the two disagree",
+        "One line of texture is dragged across the face",
+        "Fix: keep the primitive's own UV map"
+      ],
+      "code": [
+        "if obj.get(\"own_uv\"):",
+        "    return"
+      ]
+    },
+    {
+      "heading": "The viewer in C",
+      "bullets": [
+        "One body, four rotors, a plain floor",
+        "Two bits of i become the two signs",
+        "The rotors do not spin yet"
+      ],
+      "code": [
+        "DrawModelEx(game->drone, VIEW_SPOT, ...);",
+        "for (int i = 0; i < 4; i++)",
+        "    game_draw_rotor(game,",
+        "        (i & 1) ? 1.0f : -1.0f,",
+        "        (i & 2) ? 1.0f : -1.0f);"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "Predict: how many meshes in drone.glb?"
+      ],
+      "code": [
+        "make",
+        "./viewer",
+        "INFO: MODEL: [assets/drone.glb] ... loaded",
+        "INFO:     > Meshes count: 30",
+        "INFO:     > Materials count: 4 (+1 default)",
+        "INFO:     > Meshes count: 2    (rotor.glb)"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "Describe each part by its center and its size",
+        "Get symmetry from signs, never by eye",
+        "Sink each part into the next",
+        "What moves alone must be its own model",
+        "A bevel must be smaller than the thinnest part",
+        "Check which space each number is in"
+      ]
+    }
+  ]
+}

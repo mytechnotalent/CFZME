@@ -1,0 +1,166 @@
+{
+  "week": 23,
+  "slides": [
+    {
+      "type": "title",
+      "title": "SOUND",
+      "subtitle": "Week 23 - Footsteps, Doors and a Win Fanfare"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "What digital sound is: samples at a sample rate",
+        "Read a WAV: rate, bit depth, channels, length",
+        "Open the audio device and load a Sound",
+        "Keep every sound in one struct, Sfx",
+        "Play a footstep every 1.8 meters",
+        "Give each event its own sound in one line"
+      ]
+    },
+    {
+      "heading": "Sound is a list of numbers",
+      "bullets": [
+        "A sample says where the speaker cone should be",
+        "44,100 samples a second, 16 bits each, one channel",
+        "88,200 bytes for every second of sound",
+        "A WAV file is a short header, then the samples"
+      ],
+      "code": [
+        "step.wav: 15434 samples at 44100 Hz = 0.350 s",
+        "(64, -39, -169, -216, -304, -411, -475, -441)",
+        "15434 x 2 + 44 = 30912 bytes"
+      ]
+    },
+    {
+      "heading": "raylib audio: the pattern you know",
+      "bullets": [
+        "Open the device before you load a sound",
+        "Load once, play many times, unload at the end",
+        "PlaySound starts the sound and returns at once",
+        "Different sounds mix; the same sound restarts"
+      ],
+      "code": [
+        "InitAudioDevice();",
+        "Sound s = LoadSound(\"assets/sounds/step.wav\");",
+        "PlaySound(s);",
+        "UnloadSound(s);",
+        "CloseAudioDevice();"
+      ]
+    },
+    {
+      "heading": "The Sfx struct",
+      "bullets": [
+        "One struct owns every sound of the game",
+        "sfx_load fills it; sfx_unload frees it",
+        "shotgun and explosion wait for Weeks 27 and 28"
+      ],
+      "code": [
+        "typedef struct Sfx {",
+        "    Sound pickup;",
+        "    Sound door;",
+        "    Sound locked;",
+        "    Sound step;",
+        "    Sound win;",
+        "    Sound shotgun;",
+        "    Sound explosion;",
+        "} Sfx;"
+      ]
+    },
+    {
+      "heading": "A sound belongs to an event",
+      "bullets": [
+        "An event happens on one frame",
+        "The code of Weeks 20-22 already detects four of them",
+        "Each gets one PlaySound line, inside its if",
+        "Never play a sound from a state that lasts"
+      ],
+      "code": [
+        "if (door_toggle_near(...)) {",
+        "    PlaySound(game->sfx.door);",
+        "    return;",
+        "}"
+      ]
+    },
+    {
+      "heading": "Footsteps: an accumulator",
+      "bullets": [
+        "Add the distance moved each frame",
+        "At 1.8 m: play a step, start again from 0",
+        "4 m/s and 1.8 m: a step every 0.45 s, 27 frames",
+        "The clip is 0.35 s, so steps never overlap"
+      ],
+      "code": [
+        "game->step_walked += moved;",
+        "if (game->step_walked < STEP_STRIDE) return;",
+        "game->step_walked = 0.0f;",
+        "PlaySound(game->sfx.step);"
+      ]
+    },
+    {
+      "heading": "Measure what really happened",
+      "bullets": [
+        "Remember the position before moving",
+        "Measure after the walls have pushed back",
+        "Lean on a wall: distance 0, no footsteps"
+      ],
+      "code": [
+        "Vector3 was = game->player.position;",
+        "player_walk(&game->player, dt);",
+        "world_collide(&game->player.position, PLAYER_RADIUS);",
+        "game_footsteps(game,",
+        "    Vector3Distance(was, game->player.position));"
+      ]
+    },
+    {
+      "heading": "Locked buzz and win fanfare",
+      "bullets": [
+        "Too far from the pillar: silence",
+        "In reach, pieces missing: the buzz is the feedback",
+        "In reach with every piece: won = 1 and the fanfare"
+      ],
+      "code": [
+        "if (items_taken(...) < game->item_count) {",
+        "    PlaySound(game->sfx.locked);",
+        "    return;",
+        "}",
+        "game->won = 1;",
+        "PlaySound(game->sfx.win);"
+      ]
+    },
+    {
+      "heading": "Where the files come from",
+      "bullets": [
+        "Clips from Mixkit, under the Mixkit Free License",
+        "Free for commercial and non-commercial projects",
+        "No attribution needed; no stand-alone resale",
+        "build_sounds.py: download, normalise, trim, mono WAV",
+        "One footstep cut from a loop: the loudest 0.35 s"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "sfx.c joins the list of sources",
+        "Predict: in what order are the seven files loaded?"
+      ],
+      "code": [
+        "make",
+        "./sound",
+        "INFO: AUDIO: Device initialized successfully",
+        "INFO: FILEIO: [assets/sounds/pickup.wav] ...",
+        "INFO: WAVE: ... (44100 Hz, 16 bit, 1 channels)"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "Digital sound is a list of samples",
+        "Device, load, play, unload, close",
+        "Tie every sound to an event",
+        "Turn walking into events with an accumulator",
+        "Sound is feedback: it answers the player",
+        "Everything you did not make has a license"
+      ]
+    }
+  ]
+}

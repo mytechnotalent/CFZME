@@ -1,0 +1,158 @@
+{
+  "week": 6,
+  "slides": [
+    {
+      "type": "title",
+      "title": "ARRAYS",
+      "subtitle": "Week 6 - Many Values, One Name"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Make an array and fill it",
+        "Reach one element with an index",
+        "Walk an array with a for loop",
+        "Count the elements with sizeof",
+        "Pass an array and its count to a function",
+        "See what out of bounds really does"
+      ]
+    },
+    {
+      "heading": "What an array is",
+      "bullets": [
+        "A row of boxes, side by side in memory",
+        "Every element has the same type",
+        "One name for the whole row"
+      ],
+      "code": [
+        "int scores[] = { 90, 72, 85, 60, 100 };",
+        "",
+        "|  90 |  72 |  85 |  60 | 100 |",
+        "  [0]   [1]   [2]   [3]   [4]"
+      ]
+    },
+    {
+      "heading": "The index starts at zero",
+      "bullets": [
+        "An index is how many steps from the start",
+        "First element: scores[0]",
+        "Last element: scores[count - 1]",
+        "There is no scores[5]"
+      ],
+      "code": [
+        "scores[0]        /* 90 */",
+        "scores[4]        /* 100 */",
+        "scores[2] = 99;  /* write one box */"
+      ]
+    },
+    {
+      "heading": "Walking an array",
+      "bullets": [
+        "Start at 0, stop before count",
+        "The test is <, never <=",
+        "Total, highest, count: the same walk"
+      ],
+      "code": [
+        "int total = 0;",
+        "for (int i = 0; i < count; i++) {",
+        "    total += scores[i];",
+        "}"
+      ]
+    },
+    {
+      "heading": "Let the compiler count",
+      "bullets": [
+        "sizeof gives a size in bytes",
+        "Whole array / one element = how many",
+        "Add a value and the count follows"
+      ],
+      "code": [
+        "int count = (int)(sizeof(scores) / sizeof(scores[0]));",
+        "/* 20 bytes / 4 bytes = 5 elements */"
+      ]
+    },
+    {
+      "heading": "Arrays and functions",
+      "bullets": [
+        "The function gets the real array, not a copy",
+        "So it can change the caller's elements",
+        "The array and its count travel together",
+        "const is a promise to only read"
+      ],
+      "code": [
+        "int scores_total(const int scores[], int count);",
+        "void scores_add(int scores[], int count, int bonus);"
+      ]
+    },
+    {
+      "heading": "Going out of bounds",
+      "bullets": [
+        "C does not check an index",
+        "Read past the end: junk values",
+        "Write past the end: the program is killed",
+        "It is undefined behavior"
+      ],
+      "code": [
+        "scores[5] = 2",
+        "Total:    409",
+        "zsh: abort      ./scores"
+      ]
+    },
+    {
+      "heading": "A first look at a grid",
+      "bullets": [
+        "A 2D array has rows and columns",
+        "Two indexes: row first, then column",
+        "In memory it is row after row"
+      ],
+      "code": [
+        "const int rounds[3][4] = {",
+        "    { 10, 20, 30, 40 },",
+        "    { 5, 5, 5, 5 },",
+        "    { 0, 50, 0, 50 },",
+        "};"
+      ]
+    },
+    {
+      "heading": "Arrays in the finished game",
+      "bullets": [
+        "The level is tables: arrays filled once",
+        "DRONE_START: 8 places",
+        "WORLD_BOXES: 31 solid boxes",
+        "One loop checks them all"
+      ],
+      "code": [
+        "for (int i = 0; i < WORLD_BOX_COUNT; i++) {",
+        "    box_push(WORLD_BOXES[i], pos, radius);",
+        "}"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "Predict the total, the highest, the count"
+      ],
+      "code": [
+        "make",
+        "./scores",
+        "Total:    407",
+        "Highest:  100",
+        "Above 80: 3"
+      ]
+    },
+    {
+      "heading": "In LLDB (Week 6a)",
+      "bullets": [
+        "frame variable scores - the whole array",
+        "p scores[2] - one element",
+        "memory read - the values side by side"
+      ],
+      "code": [
+        "(lldb) p scores[2]",
+        "(int) 85",
+        "(lldb) p &scores[2]",
+        "(int *) 0x000000016fdfe5e8"
+      ]
+    }
+  ]
+}

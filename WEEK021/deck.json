@@ -1,0 +1,145 @@
+{
+  "week": 21,
+  "slides": [
+    {
+      "type": "title",
+      "title": "PIECES TO COLLECT",
+      "subtitle": "Week 21 - A Gear, a Pedestal and an Inventory"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Model a gear from two cylinders and eight boxes",
+        "Place teeth on a circle with cosine and sine",
+        "Match the pieces in C to the pedestals in Blender",
+        "Collect a piece by walking close to it",
+        "Keep an inventory with no counter",
+        "Spin a model from the clock, and show the count"
+      ]
+    },
+    {
+      "heading": "A piece is three things",
+      "bullets": [
+        "A model - the gold gear (item.glb)",
+        "A state - a position and one flag",
+        "A rule - walk within 1.4 m and it is yours",
+        "No key to press, and no way to undo it"
+      ]
+    },
+    {
+      "heading": "The gear in Blender",
+      "bullets": [
+        "Rim and hub: cylinders with their axis along Z",
+        "Three thicknesses, so no two faces share a plane",
+        "Eight teeth, 45 degrees apart on a 0.3 m circle"
+      ],
+      "code": [
+        "add_cyl(\"GearRim\", C, 0.26, 0.1,  gear, False)",
+        "add_cyl(\"GearHub\", C, 0.1,  0.16, trim, False)",
+        "for i in range(8):",
+        "    a = i / 8.0 * math.tau",
+        "    add_box(f\"Tooth{i}\", (0.3*cos(a), 0.3*sin(a), 0),",
+        "            (0.1, 0.1, 0.12), gear)"
+      ]
+    },
+    {
+      "heading": "Round shapes keep their own UVs",
+      "bullets": [
+        "Boxes get the level's projected UVs",
+        "A projected texture smears on a curved side",
+        "Blender unwraps a cylinder like a can label",
+        "add_cyl leaves a note; uv_box reads it and skips"
+      ],
+      "code": [
+        "cyl[\"own_uv\"] = True        # in add_cyl",
+        "if obj.get(\"own_uv\"):       # in uv_box",
+        "    return"
+      ]
+    },
+    {
+      "heading": "Three tables, one set of places",
+      "bullets": [
+        "PEDESTALS in build_level.py - the stone you see",
+        "WORLD_BOXES in world.c - what stops you",
+        "ITEM_START in item.c - where the gear floats",
+        "Pedestal top 0.75 m; gear center 1.25 m"
+      ],
+      "code": [
+        "static const Item ITEM_START[] = {",
+        "    { { 0.0f, 1.25f, -3.0f }, 0 },",
+        "    { { 0.0f, 1.25f, -12.5f }, 0 },",
+        "    { { 12.5f, 1.25f, 0.0f }, 0 },",
+        "};"
+      ]
+    },
+    {
+      "heading": "The Item struct and two guards",
+      "bullets": [
+        "Guard 1: already taken? Leave.",
+        "Guard 2: too far away? Leave.",
+        "Then one assignment is the whole pickup"
+      ],
+      "code": [
+        "if (item->taken) return 0;",
+        "if (Vector3Distance(item->pos, player)",
+        "    > ITEM_RANGE) return 0;",
+        "item->taken = 1;",
+        "return 1;"
+      ]
+    },
+    {
+      "heading": "An inventory with no counter",
+      "bullets": [
+        "Each flag is 0 or 1: adding them counts them",
+        "One copy of the fact: nothing to get out of step",
+        "The HUD asks again every frame"
+      ],
+      "code": [
+        "int taken = 0;",
+        "for (int i = 0; i < count; i++) {",
+        "    taken += items[i].taken;",
+        "}",
+        "return taken;"
+      ]
+    },
+    {
+      "heading": "Spin from the clock",
+      "bullets": [
+        "60 degrees a second: one turn every 6 seconds",
+        "No angle is stored; nothing to update",
+        "Same speed on a fast Mac and a slow one",
+        "A taken piece is simply not drawn"
+      ],
+      "code": [
+        "DrawModelEx(game->item_model, item.pos,",
+        "            (Vector3){ 0, 1, 0 },",
+        "            (float)GetTime() * 60.0f,",
+        "            (Vector3){ 1, 1, 1 }, WHITE);"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "Predict: how many meshes does item.glb hold?",
+        "Walk at the gear: Pieces: 0 / 3 becomes 1 / 3"
+      ],
+      "code": [
+        "make",
+        "./pieces",
+        "INFO: MODEL: [assets/item.glb] ... loaded successfully",
+        "INFO:     > Meshes count: 10",
+        "INFO:     > Materials count: 2 (+1 default)"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "Store each fact once; work the rest out",
+        "Guards first, the real work last",
+        "Motion that depends only on time needs no state",
+        "When C and Blender share a place, change both",
+        "Make a reach generous: touching is always enough"
+      ]
+    }
+  ]
+}

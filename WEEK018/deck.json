@@ -1,0 +1,145 @@
+{
+  "week": 18,
+  "slides": [
+    {
+      "type": "title",
+      "title": "THE LEVEL IN C",
+      "subtitle": "Week 18 - Loading the World and Writing a Shader"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "What is inside level.glb and lightmap.png",
+        "What a shader is: per vertex, per pixel",
+        "Read GLSL, the shader language",
+        "The baked path and the dynamic path",
+        "How raylib ties a texture to a shader name",
+        "The real world module, every line"
+      ]
+    },
+    {
+      "heading": "A model is meshes and materials",
+      "bullets": [
+        "A vertex carries position, normal, two UVs, tangent",
+        "A material is a shader plus twelve picture slots",
+        "Slot 0 albedo, 1 metalness, 2 normal, 3 roughness",
+        "Slot 5, EMISSION, carries the lightmap"
+      ]
+    },
+    {
+      "heading": "Two shaders",
+      "bullets": [
+        "Vertex shader: once per vertex, places it on screen",
+        "Fragment shader: once per pixel, picks its colour",
+        "Varyings are blended across each triangle",
+        "Uniforms are set from C"
+      ],
+      "code": [
+        "in vec2 vertexTexCoord2;     // from the mesh",
+        "out vec2 fragTexCoord2;      // to the fragment shader",
+        "uniform mat4 mvp;            // from raylib",
+        "gl_Position = mvp * vec4(vertexPosition, 1.0);"
+      ]
+    },
+    {
+      "heading": "Four ideas behind the light",
+      "bullets": [
+        "dot(n, l): how squarely the light lands",
+        "Diffuse scatters; specular bounces like a mirror",
+        "Decode sRGB with 2.2, do sums in linear, encode back",
+        "Tone map: squeeze unlimited light into 0 to 1"
+      ]
+    },
+    {
+      "heading": "The baked path",
+      "bullets": [
+        "Read the lightmap with the second UV set",
+        "Multiply by LIGHT_RANGE to undo Week 17's divide",
+        "shade hides highlights in shadow",
+        "bump puts the normal map's detail back"
+      ],
+      "code": [
+        "vec3 light = pow(texture(lightmap, fragTexCoord2).rgb,",
+        "                 vec3(2.2)) * LIGHT_RANGE;",
+        "color = base * light * bump + spec * shade",
+        "      + gloss * (0.3 + light);"
+      ]
+    },
+    {
+      "heading": "The dynamic path",
+      "bullets": [
+        "For props that move: no lightmap",
+        "Four lamps, summed each frame",
+        "A small ambient floor so nothing is pure black",
+        "Honest shortcut: lamps shine through walls"
+      ],
+      "code": [
+        "color = base * (diff * PI * 0.22 + 0.06)",
+        "      + spec * 0.5 + gloss * 0.5;"
+      ]
+    },
+    {
+      "heading": "Joining a texture to a name",
+      "bullets": [
+        "Half 1: put the texture in a material slot",
+        "Half 2: store the name's location in shader.locs",
+        "A location of -1 means the name was not found",
+        "Non-metals get a black 1 by 1 picture in slot 1"
+      ],
+      "code": [
+        "mat.maps[MATERIAL_MAP_EMISSION].texture = g_lightmap;",
+        "shader.locs[SHADER_LOC_MAP_EMISSION] =",
+        "    GetShaderLocation(shader, \"lightmap\");"
+      ]
+    },
+    {
+      "heading": "Sharp and steady textures",
+      "bullets": [
+        "Mipmaps: smaller copies stop far texels sparkling",
+        "Anisotropic filtering: sharp at low angles",
+        "The lightmap gets neither: it is an atlas"
+      ],
+      "code": [
+        "GenTextureMipmaps(t);",
+        "SetTextureFilter(*t, TEXTURE_FILTER_ANISOTROPIC_16X);"
+      ]
+    },
+    {
+      "heading": "Drawing the level",
+      "bullets": [
+        "Send the eye position for the highlights",
+        "Switch baked on, draw, switch it off",
+        "No world_collide yet: Week 19"
+      ],
+      "code": [
+        "world_set_view(camera);",
+        "world_set_baked(1);",
+        "DrawModel(g_level, (Vector3){ 0, 0, 0 }, 1.0f, WHITE);",
+        "world_set_baked(0);"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "Shaders are compiled when the game starts",
+        "Predict: which files load, and in what order?"
+      ],
+      "code": [
+        "make",
+        "./level",
+        "INFO: SHADER: [ID 6] Program shader loaded successfully",
+        "INFO:     > Materials count: 8 (+1 default)"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "A material is a shader plus slots for pictures",
+        "C talks to a shader through uniforms",
+        "Do light sums in linear",
+        "Bake what never moves; light the rest each frame",
+        "Know which lines are physics and which are tricks"
+      ]
+    }
+  ]
+}

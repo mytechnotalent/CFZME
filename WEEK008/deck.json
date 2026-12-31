@@ -1,0 +1,157 @@
+{
+  "week": 8,
+  "slides": [
+    {
+      "type": "title",
+      "title": "POINTERS",
+      "subtitle": "Week 8 - Reaching the Real Thing"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Every variable lives at an address",
+        "A pointer is a variable that holds one",
+        "Why a copy cannot change the original",
+        "The arrow -> and const pointers",
+        "Arrays arrive as pointers",
+        "NULL, and out parameters"
+      ]
+    },
+    {
+      "heading": "Address and pointer",
+      "bullets": [
+        "& gives the address of a variable",
+        "%p prints an address",
+        "A pointer stores an address",
+        "Addresses differ on every run"
+      ],
+      "code": [
+        "int health = 50;",
+        "int *ptr = &health;",
+        "printf(\"%p\\n\", (void *)&health);"
+      ]
+    },
+    {
+      "heading": "Follow the arrow with *",
+      "bullets": [
+        "*ptr is the thing ptr points at",
+        "It is not a copy of it",
+        "Writing to *ptr changes health"
+      ],
+      "code": [
+        "*ptr = 75;",
+        "printf(\"%d\\n\", health);",
+        "75"
+      ]
+    },
+    {
+      "heading": "A copy cannot heal",
+      "bullets": [
+        "Arguments are always copied",
+        "The function heals its own copy",
+        "The caller's hero does not change"
+      ],
+      "code": [
+        "heal_copy(hero, 25);",
+        "Hero: 40 health, 2 potions",
+        "  inside heal_copy: 65 health",
+        "Hero: 40 health, 2 potions"
+      ]
+    },
+    {
+      "heading": "A pointer can",
+      "bullets": [
+        "Pass the address with &",
+        "A copied address leads to the same place",
+        "hero->health is (*hero).health"
+      ],
+      "code": [
+        "void heal_real(Hero *hero, int points)",
+        "{",
+        "    hero->health = hero->health + points;",
+        "    heal_clamp(&hero->health);",
+        "}"
+      ]
+    },
+    {
+      "heading": "const: I only look",
+      "bullets": [
+        "Hero hero - my own copy",
+        "Hero *hero - I will change yours",
+        "const Hero *hero - I only look at yours",
+        "The compiler checks the promise"
+      ],
+      "code": [
+        "void heal_show(const Hero *hero);"
+      ]
+    },
+    {
+      "heading": "Arrays arrive as pointers",
+      "bullets": [
+        "The array is not copied",
+        "A pointer to item 0 arrives",
+        "So the count must come too",
+        "a[i] is *(a + i)"
+      ],
+      "code": [
+        "void heal_squad(Hero squad[], int count, int points)",
+        "    heal_real(&squad[i], points);",
+        "squad[1]  is  *(squad + 1)"
+      ]
+    },
+    {
+      "heading": "NULL: points at nothing",
+      "bullets": [
+        "Check before you follow",
+        "Following NULL crashes the program",
+        "LLDB shows the line and the caller"
+      ],
+      "code": [
+        "if (hero == NULL) return 0;",
+        "zsh: segmentation fault  ./heal",
+        "stop reason = EXC_BAD_ACCESS (code=1, address=0x0)"
+      ]
+    },
+    {
+      "heading": "Out parameters",
+      "bullets": [
+        "return hands back one value",
+        "Pointers can hand back more",
+        "The caller passes two addresses"
+      ],
+      "code": [
+        "heal_stats(squad, HEAL_SQUAD, &lowest, &total);",
+        "lowest 35, total 195"
+      ]
+    },
+    {
+      "heading": "In the finished game",
+      "bullets": [
+        "Almost every engine function takes a pointer",
+        "To change the real thing",
+        "To avoid copying a big struct"
+      ],
+      "code": [
+        "static void door_step(Door *door, float dt)",
+        "void weapon_tick(Weapon *weapon, float dt)",
+        "int weapon_ready(const Weapon *weapon)",
+        "static void game_update(Game *game, float dt)"
+      ]
+    },
+    {
+      "heading": "In LLDB (Week 8a)",
+      "bullets": [
+        "p &health - the address",
+        "p *ptr - follow the pointer",
+        "p hero->health - one field",
+        "watchpoint - stop when a value changes"
+      ],
+      "code": [
+        "(lldb) p *ptr",
+        "(int) 50",
+        "old value: 50",
+        "new value: 75"
+      ]
+    }
+  ]
+}

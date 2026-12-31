@@ -1,0 +1,136 @@
+{
+  "week": 16,
+  "slides": [
+    {
+      "type": "title",
+      "title": "SURFACES",
+      "subtitle": "Week 16 - Materials, Textures, UV Maps and Bevels"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "What a material is, and the four PBR maps",
+        "Where free CC0 textures come from",
+        "The code that builds a material from pictures",
+        "Why a tint is baked into the pixels",
+        "UV mapping: where a texture lands",
+        "Bevels: why real edges are never sharp"
+      ]
+    },
+    {
+      "heading": "Shape and surface",
+      "bullets": [
+        "A mesh is the shape: corners, edges, faces",
+        "A material is the surface: colour, shine, metal, bumps",
+        "A texture is a picture wrapped onto a mesh",
+        "Same 194 boxes: grey, then a real room"
+      ]
+    },
+    {
+      "heading": "PBR: four maps",
+      "bullets": [
+        "Base colour - the colour, with no light in it",
+        "Roughness - 0 is a mirror, 1 is chalk",
+        "Metalness - is this texel metal, yes or no",
+        "Normal - which way the surface leans",
+        "Colour is sRGB; the rest are Non-Color data"
+      ]
+    },
+    {
+      "heading": "A material in code",
+      "bullets": [
+        "tex_path builds the file name",
+        "image_node loads one picture into a node",
+        "wire_metal uses the map, or a flat value",
+        "wire_normal goes through a Normal Map node"
+      ],
+      "code": [
+        "mat = bpy.data.materials.new(name)",
+        "color = image_node(nodes, path, False)",
+        "links.new(bsdf.inputs[\"Base Color\"],",
+        "          color.outputs[\"Color\"])"
+      ]
+    },
+    {
+      "heading": "Eight surfaces, five sets",
+      "bullets": [
+        "SURFACES: key -> set, flat metal, tint",
+        "A tint gets a new surface from a set you have",
+        "glTF does not carry a multiply node",
+        "tint_material multiplies the pixels with numpy"
+      ],
+      "code": [
+        "\"floor\": (\"Tiles074\", 0.0, (1.0, 1.0, 1.0)),",
+        "\"wall\": (\"Plaster001\", 0.0, (0.74, 0.72, 0.68)),",
+        "\"trim\": (\"MetalPlates004\", 1.0, (1.0, 1.0, 1.0)),"
+      ]
+    },
+    {
+      "heading": "UV mapping",
+      "bullets": [
+        "U is across the picture, V is up: both 0 to 1",
+        "Outside 0 to 1 the picture repeats",
+        "Texel density: keep it the same everywhere",
+        "World projection: meters / tile size"
+      ],
+      "code": [
+        "uvs[li].uv = ((co[u_ax] + shift) / tile,",
+        "              (co[v_ax] + shift) / tile)"
+      ]
+    },
+    {
+      "heading": "The floor's checker",
+      "bullets": [
+        "The marble picture holds six squares a side",
+        "A 3 m tile makes each square half a meter",
+        "A 0.25 m shift centers a square on each room",
+        "Every room is its own mirror image"
+      ],
+      "code": [
+        "UV_LAYOUT = {\"floor\": (3.0, 0.25)}"
+      ]
+    },
+    {
+      "heading": "Bevels",
+      "bullets": [
+        "Real edges are never razor sharp",
+        "A 1/64 m strip catches a highlight",
+        "Weighted normals keep the flat faces flat",
+        "Shell stays square: 12 triangles, not 108"
+      ],
+      "code": [
+        "BEVEL = 0.015625",
+        "SQUARE = (\"floor\", \"wall\", \"ceiling\")",
+        "bevel_all(SQUARE)"
+      ]
+    },
+    {
+      "heading": "Order of the build",
+      "bullets": [
+        "Materials, then boxes, then the coplanar proof",
+        "Bevel after the proof, UVs after the bevel",
+        "build_textured.py stops before the bake"
+      ],
+      "code": [
+        "mat = bl.build_materials()",
+        "build_geometry(mat)",
+        "bl.bevel_all(bl.SQUARE)",
+        "bl.uv_all()",
+        "export_level()"
+      ]
+    },
+    {
+      "heading": "The viewer, honestly",
+      "bullets": [
+        "194 meshes, 8 materials, four maps each",
+        "DrawModel reads only the base colour",
+        "No shadows, no shine: unlit",
+        "Week 17 bakes the light",
+        "Week 18 writes the shader"
+      ],
+      "code": [
+        "./viewer out/textured.glb"
+      ]
+    }
+  ]
+}

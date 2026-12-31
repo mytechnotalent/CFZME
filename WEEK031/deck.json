@@ -1,0 +1,162 @@
+{
+  "week": 31,
+  "slides": [
+    {
+      "type": "title",
+      "title": "MAKE IT YOURS",
+      "subtitle": "Week 31 - Modding the Game and Where to Go Next"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Change a finished game safely, in a copy",
+        "git: init, status, diff, commit, restore",
+        "Tune the numbers and measure the result",
+        "Add a drone without breaking memory",
+        "Add a sprint key, a clock and a best time",
+        "Add a pause key and a radar"
+      ]
+    },
+    {
+      "heading": "The loop",
+      "bullets": [
+        "Copy the engine once; the original stays safe",
+        "Change ONE thing",
+        "Build with zero warnings, then play",
+        "Measure a number, not a feeling",
+        "Keep it (commit) or undo it (restore)"
+      ],
+      "code": [
+        "make && ./engine",
+        "git diff",
+        "git add .",
+        "git commit -m \"Drones fly at 2.6 m/s\"",
+        "git restore drone.h"
+      ]
+    },
+    {
+      "heading": "Tuning: four numbers",
+      "bullets": [
+        "DRONE_SPEED x2: first touch 3.25 s to 1.62 s",
+        "Cooldown 0.55 to 1.0: 19 shots to 10",
+        "HEALTH_MAX 200: the bar grows to 400 px",
+        "Door rate 4 to 1: open in 0.70 s, not 0.18",
+        "Name a magic number before you tune it"
+      ]
+    },
+    {
+      "heading": "One more row, one crash",
+      "bullets": [
+        "9 rows in the table, room for 8 in the array",
+        "No compiler warning at all",
+        "drones[8] lands on drone_count",
+        "12.5f read as an int is 1,095,237,632",
+        "The loop runs on until macOS stops it"
+      ],
+      "code": [
+        "Drone drones[DRONE_MAX];  // 8 drones",
+        "int drone_count;         // right after it",
+        "#define DRONE_MAX 10     // the fix"
+      ]
+    },
+    {
+      "heading": "Sprint, inside the eight-line rule",
+      "bullets": [
+        "The speed is a job of its own: give it a name",
+        "player_walk changes by one line",
+        "Collision and footsteps follow for free"
+      ],
+      "code": [
+        "static float player_pace(void)",
+        "{",
+        "    int sprint = IsKeyDown(KEY_LEFT_SHIFT)",
+        "              || IsKeyDown(KEY_RIGHT_SHIFT);",
+        "    return sprint ? PLAYER_SPEED * PLAYER_SPRINT",
+        "                  : PLAYER_SPEED;",
+        "}"
+      ]
+    },
+    {
+      "heading": "A clock: four changes",
+      "bullets": [
+        "A field, a start value, an update, a draw",
+        "After the early return: it stops by itself",
+        "It counts the same dt as the rest of the game",
+        "Loading time is not counted: dt is capped"
+      ],
+      "code": [
+        "game->played += dt;",
+        "DrawText(TextFormat(\"Time: %.1f\", game->played),",
+        "         20, 114, 22, RAYWHITE);",
+        "return dt > FRAME_MAX ? FRAME_MAX : dt;"
+      ]
+    },
+    {
+      "heading": "A best time, and R to play again",
+      "bullets": [
+        "game_reset already existed: call it again",
+        "best is zeroed once, never by a reset",
+        "Zero is a sentinel for 'no best yet'",
+        "Lost when you quit: files come next"
+      ],
+      "code": [
+        "if (game->best <= 0.0f",
+        "    || game->played < game->best)",
+        "    game->best = game->played;",
+        "if (IsKeyPressed(KEY_R)) game_reset(game);"
+      ]
+    },
+    {
+      "heading": "Pause: draw, but do not update",
+      "bullets": [
+        "game_update was full: split it",
+        "One function decides, one plays",
+        "P is read before the early return",
+        "The clock stops with no extra code"
+      ],
+      "code": [
+        "game_pause(game);",
+        "if (game->won || game->lost || game->paused)",
+        "    return;",
+        "game_play(game, dt);"
+      ]
+    },
+    {
+      "heading": "A radar that turns with you",
+      "bullets": [
+        "Ahead is up, right is right",
+        "One dot product for each",
+        "5 pixels to the meter, 20 m range",
+        "Screen y grows down, so ahead is minus"
+      ],
+      "code": [
+        "float x = middle.x",
+        "    + Vector3DotProduct(to, right) * scale;",
+        "float y = middle.y",
+        "    - Vector3DotProduct(to, ahead) * scale;"
+      ]
+    },
+    {
+      "heading": "Where to go next",
+      "bullets": [
+        "C: files, malloc and free, the standard library",
+        "raylib: the cheatsheet and the examples",
+        "Blender: modelling past boxes, animation",
+        "Game design: watch a friend play your mod",
+        "Embedded Hacking and Reverse Engineering",
+        "github.com/mytechnotalent"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "One change, build, play, measure, keep or undo",
+        "Read the diff before you commit",
+        "C does not check the end of an array",
+        "Measuring finds bugs that playing hides",
+        "Test what should still work",
+        "From 'All your tools work.' to your own game"
+      ]
+    }
+  ]
+}

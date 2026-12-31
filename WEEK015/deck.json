@@ -1,0 +1,151 @@
+{
+  "week": 15,
+  "slides": [
+    {
+      "type": "title",
+      "title": "FINISHING THE ROOMS",
+      "subtitle": "Week 15 - Mouldings, Crates, No Z-Fighting"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "The four mouldings of a finished wall",
+        "Read moulding and room_finish line by line",
+        "Mirror one corner into four with two loops",
+        "Build crate stacks, pedestals and solids",
+        "What z-fighting and a depth buffer are",
+        "Prove a level has none with check_coplanar"
+      ]
+    },
+    {
+      "heading": "Four strips on every wall",
+      "bullets": [
+        "Base, Wainscot, Rail, Crown",
+        "Each stands proud by a different amount",
+        "The table says what; one function says how"
+      ],
+      "code": [
+        "(\"Base\",     (0.0,  0.25),  0.0625),",
+        "(\"Wainscot\", (0.25, 1.0),   0.03125),",
+        "(\"Rail\",     (1.0,  1.125), 0.0625),",
+        "(\"Crown\",    (3.75, 4.0),   0.125),"
+      ]
+    },
+    {
+      "heading": "Stop at a doorway, or run across",
+      "bullets": [
+        "Below the casing: cut a gap at each doorway",
+        "Above it (the crown): one unbroken piece",
+        "Mouldings end at the corner pilasters"
+      ],
+      "code": [
+        "doors = side_doors(cx, cz, side) \\",
+        "        if y[0] < DOOR_H else ()",
+        "spans(c - HALF + PILASTER,",
+        "      c + HALF - PILASTER, doors, gap)"
+      ]
+    },
+    {
+      "heading": "One corner, mirrored four times",
+      "bullets": [
+        "sx and sz are signs: -1 and +1",
+        "Multiply a distance by -1 to mirror it",
+        "The indent decides: 4 pilasters, but 2 beams",
+        "Every room comes out symmetric"
+      ],
+      "code": [
+        "for sx in (-1.0, 1.0):",
+        "    for sz in (-1.0, 1.0):",
+        "        slab(...Pilaster...)",
+        "    slab(...Beam...)"
+      ]
+    },
+    {
+      "heading": "Crates and pedestals",
+      "bullets": [
+        "A crate stack: a 0.5 m crate on a 1 m crate",
+        "A pedestal: foot, shaft, cap",
+        "slab: what you see. solid: what you bump into",
+        "16 stacks, 3 pedestals, 1 pillar: 20 solids"
+      ],
+      "code": [
+        "slab(name + \"Big\",   ..., (0.0, 1.0), ...)",
+        "slab(name + \"Small\", ..., (1.0, 1.5), ...)",
+        "solid(\"crate\", (x-0.5, x+0.5),",
+        "               (z-0.5, z+0.5))"
+      ]
+    },
+    {
+      "heading": "Z-fighting",
+      "bullets": [
+        "Depth buffer: nearest distance per pixel",
+        "Two faces in one plane: pixels flip",
+        "Same plane + same way + shared area",
+        "It hides from some viewpoints"
+      ]
+    },
+    {
+      "heading": "The proof",
+      "bullets": [
+        "overlap: the rectangle two boxes share",
+        "covered: does a third box hide it?",
+        "check_coplanar: every pair, every axis",
+        "One fight and the export never happens"
+      ],
+      "code": [
+        "coplanar check: 194 boxes,",
+        "    0 visible coplanar pairs"
+      ]
+    },
+    {
+      "heading": "Make it fail on purpose",
+      "bullets": [
+        "Two 1 m crates, one pushed half into the other",
+        "Tops, fronts and backs fight",
+        "Bottoms are excused: the floor covers them"
+      ],
+      "code": [
+        "3 boxes, 3 visible coplanar pairs",
+        "Z-FIGHT: CrateA / CrateB axis 1 at 1.0; ...",
+        "         CrateA / CrateB axis 2 at 1.0; ...",
+        "         CrateA / CrateB axis 2 at 0.0"
+      ]
+    },
+    {
+      "heading": "Python writes C",
+      "bullets": [
+        "print_solids prints the table as C code",
+        "31 rows: walls, crates, pedestals, pillar",
+        "Week 19 turns each row into a Box"
+      ],
+      "code": [
+        "print(f\"{{ {x0}f, {z0}f, {x1}f, {z1}f }},\")",
+        "    { 4.0f, 4.0f, 5.0f, 5.0f },  // crate"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "Blender runs headless: out/rooms.glb",
+        "Predict: how many meshes will raylib count?"
+      ],
+      "code": [
+        "Blender --background \\",
+        "        --python build_rooms.py",
+        "make",
+        "./viewer",
+        "INFO:     > Meshes count: 194"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "Tables for what varies, one function",
+        "Signs and loops give symmetry for free",
+        "Never let two boxes share a visible plane",
+        "Prove it in code; never export a fight",
+        "One build makes both the look and the solids"
+      ]
+    }
+  ]
+}

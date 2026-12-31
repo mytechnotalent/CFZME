@@ -1,0 +1,171 @@
+{
+  "week": 5,
+  "slides": [
+    {
+      "type": "title",
+      "title": "LOOPS",
+      "subtitle": "Week 5 - Doing It Again: while and for"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Repeat code with while, for and do ... while",
+        "Use i++, i--, += and -=",
+        "Spot an off-by-one error",
+        "Stop an infinite loop with Ctrl+C",
+        "Use break, continue and nested loops",
+        "See why a game is one big loop"
+      ]
+    },
+    {
+      "heading": "The while loop",
+      "bullets": [
+        "The condition is checked BEFORE every pass",
+        "The body may run zero times",
+        "Needs a start, a condition and a step"
+      ],
+      "code": [
+        "int n = first;",
+        "while (n >= 1) {",
+        "    printf(\"%d \", n);",
+        "    n--;",
+        "}"
+      ]
+    },
+    {
+      "heading": "The for loop",
+      "bullets": [
+        "init - runs once: int i = 1",
+        "condition - before every pass: i <= last",
+        "step - after every pass: i++",
+        "Order: init, then condition, body, step"
+      ],
+      "code": [
+        "for (int i = 1; i <= last; i++) {",
+        "    printf(\"%d \", i);",
+        "}"
+      ]
+    },
+    {
+      "heading": "Off-by-one errors",
+      "bullets": [
+        "One pass too many, or one too few",
+        "No warning: the program is just wrong",
+        "Check the first pass and the last pass"
+      ],
+      "code": [
+        "i = 1; i <= 5   ->  1 2 3 4 5",
+        "i = 0; i <  5   ->  0 1 2 3 4",
+        "i = 0; i <= 5   ->  0 1 2 3 4 5   (6!)",
+        "i = 1; i <  5   ->  1 2 3 4       (4!)"
+      ]
+    },
+    {
+      "heading": "Infinite loops",
+      "bullets": [
+        "The condition never becomes false",
+        "The compiler does not warn you",
+        "Ctrl+C stops the program",
+        "Usual cause: the step is missing"
+      ],
+      "code": [
+        "while (n >= 1) {",
+        "    printf(\"%d\\n\", n);",
+        "}",
+        "5",
+        "5",
+        "^C"
+      ]
+    },
+    {
+      "heading": "do ... while",
+      "bullets": [
+        "The body runs first, the check comes after",
+        "So the body always runs at least once",
+        "Ends with a semicolon"
+      ],
+      "code": [
+        "do {",
+        "    printf(\"%d \", n);",
+        "    n--;",
+        "} while (n >= 1);"
+      ]
+    },
+    {
+      "heading": "break and continue",
+      "bullets": [
+        "break - leave the loop now",
+        "continue - skip to the next pass",
+        "Both act on the loop they are inside"
+      ],
+      "code": [
+        "if (i == stop) break;      /* 1 2 3     */",
+        "if (i == skip) continue;   /* 1 2 4 5 6 */"
+      ]
+    },
+    {
+      "heading": "Nested loops",
+      "bullets": [
+        "A loop inside a loop",
+        "Inner loop runs fully for each outer pass",
+        "3 rows x 5 columns = 15 marks"
+      ],
+      "code": [
+        "for (int row = 0; row < rows; row++) {",
+        "    for (int col = 0; col < cols; col++) {",
+        "        printf(\"# \");",
+        "    }",
+        "    printf(\"\\n\");",
+        "}"
+      ]
+    },
+    {
+      "heading": "Adding up in a loop",
+      "bullets": [
+        "Start the total BEFORE the loop",
+        "Add to it INSIDE the loop",
+        "Use it AFTER the loop",
+        "count_sum(10) hands back 55"
+      ],
+      "code": [
+        "int total = 0;",
+        "for (int i = 1; i <= last; i++) {",
+        "    total += i;",
+        "}",
+        "return total;"
+      ]
+    },
+    {
+      "heading": "A game IS a loop",
+      "bullets": [
+        "Read input, update, draw",
+        "About 60 times a second",
+        "Until the player closes the window",
+        "This is the real loop from engine/game.c"
+      ],
+      "code": [
+        "void game_run(Game *game)",
+        "{",
+        "    while (!WindowShouldClose()) {",
+        "        game_frame(game);",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "heading": "In LLDB (Week 5a)",
+      "bullets": [
+        "next - watch the arrow jump back up",
+        "continue - one whole pass at a time",
+        "A condition stops on the pass you want",
+        "Ctrl+C pauses an infinite loop"
+      ],
+      "code": [
+        "(lldb) br set -f count.c -l 69 -c 'i == 7'",
+        "(lldb) frame variable",
+        "(int) total = 21",
+        "(int) i = 7"
+      ]
+    }
+  ]
+}

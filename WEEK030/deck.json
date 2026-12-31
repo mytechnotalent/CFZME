@@ -1,0 +1,152 @@
+{
+  "week": 30,
+  "slides": [
+    {
+      "type": "title",
+      "title": "THE WHOLE MACHINE",
+      "subtitle": "Week 30 - A Guided Tour of the Finished Engine"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Draw the module map of the finished game",
+        "Name every field of the one Game struct",
+        "Follow the program's life as a call tree",
+        "Read game.h, game.c and main.c whole",
+        "Trace one frame with real numbers",
+        "Say honestly what the engine cannot do"
+      ]
+    },
+    {
+      "heading": "The module map",
+      "bullets": [
+        "11 .c files, 2,277 lines, 112 functions",
+        "game.c is the hub: it includes 8 headers",
+        "Every other module includes 2 at most",
+        "No module includes game.h: calls go down"
+      ],
+      "code": [
+        "module      .c   .h  funcs  static  longest",
+        "door       130   90     10       4        6  bo",
+        "drone      192  108     12       7        8  do",
+        "game       674   75     47      44        8  do",
+        "world      254   65     15       8        8  bo"
+      ]
+    },
+    {
+      "heading": "One struct owns everything",
+      "bullets": [
+        "One Game variable, declared in main",
+        "23 fields, 1,904 bytes",
+        "Things, models, sounds, state of play",
+        "game_start fills every field before frame 1"
+      ],
+      "code": [
+        "Game game;",
+        "game_start(&game);",
+        "game_run(&game);",
+        "game_stop(&game);"
+      ]
+    },
+    {
+      "heading": "The life of the program",
+      "bullets": [
+        "Act 1: game_start, once",
+        "Act 2: game_frame, sixty times a second",
+        "Act 3: game_stop, once, in reverse order",
+        "Update writes the struct; draw reads it"
+      ],
+      "code": [
+        "static void game_frame(Game *game)",
+        "{",
+        "    game_update(game, game_dt());",
+        "    game_draw(game);",
+        "}"
+      ]
+    },
+    {
+      "heading": "The update half",
+      "bullets": [
+        "One line freezes the game on a win or loss",
+        "Move, use, pick up, fight: in that order",
+        "Each line is a branch of the call tree"
+      ],
+      "code": [
+        "game_cheat(game);",
+        "if (game->won || game->lost) return;",
+        "game_move(game, dt);",
+        "game_use(game);",
+        "game_pickups(game);",
+        "game_combat(game, dt);"
+      ]
+    },
+    {
+      "heading": "One frame, traced",
+      "bullets": [
+        "dt = 0.0169 s, player at (0, 1.7, -4.6)",
+        "Door 2 open = 0.983, target = 1",
+        "Drone 0 is 1.743 m away: touch is 1.75 m",
+        "health: 100 -> 99.628 (22 * dt)"
+      ],
+      "code": [
+        "Watchpoint 1 hit:",
+        "old value: 100",
+        "new value: 99.6277389"
+      ]
+    },
+    {
+      "heading": "The asset pipeline",
+      "bullets": [
+        "build_level.py -> level.glb + lightmap.png",
+        "build_props.py -> six prop .glb files",
+        "build_sounds.py -> seven .wav files",
+        "Textures: ambientCG, CC0",
+        "Sounds: Mixkit Free License"
+      ]
+    },
+    {
+      "heading": "The house rules paid off",
+      "bullets": [
+        "8-line rule: longest body 8, median 4",
+        ".h/.c split: 69 of 112 functions are static",
+        "module_action names: you know which file",
+        "A backtrace reads like a sentence"
+      ],
+      "code": [
+        "main -> game_run -> game_frame",
+        "     -> game_update -> game_combat",
+        "     -> drones_update -> drone_fly"
+      ]
+    },
+    {
+      "heading": "What a frame costs",
+      "bullets": [
+        "Budget at 60 FPS: 16.7 ms",
+        "Update: 315 box tests, about 3 microseconds",
+        "Draw: 361 draw calls, about 1 ms of CPU",
+        "The 8 drones are 304 of the 361",
+        "Show it: DrawFPS(20, 120);"
+      ]
+    },
+    {
+      "heading": "Honest limits",
+      "bullets": [
+        "One level, written into six C tables",
+        "Drone touches ignore walls",
+        "Drones cannot plan a way between rooms",
+        "Shots pass through crates and pedestals",
+        "No way to play again without quitting"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "One hub, many small modules, calls go down",
+        "One struct owns all the state",
+        "Start once, frame many times, stop once",
+        "Measure before you speed anything up",
+        "Knowing the limits is where Week 31 starts"
+      ]
+    }
+  ]
+}

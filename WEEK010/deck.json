@@ -1,0 +1,168 @@
+{
+  "week": 10,
+  "slides": [
+    {
+      "type": "title",
+      "title": "A WINDOW",
+      "subtitle": "Week 10 - The Game Loop: Meet raylib"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "What a library is: a header and an archive",
+        "Every piece of the raylib link line",
+        "Open a window, and keep it open with a loop",
+        "A frame, FPS and delta time",
+        "Screen coordinates: y grows downward",
+        "Draw a rectangle, text and a color",
+        "IsKeyDown to move, IsKeyPressed to toggle"
+      ]
+    },
+    {
+      "heading": "A library has two parts",
+      "bullets": [
+        "Header: lib/include/raylib.h - declarations",
+        "The compiler reads the header",
+        "Archive: lib/libraylib.a - compiled code",
+        "The linker reads the archive",
+        "Vendored: one copy inside the project"
+      ],
+      "code": [
+        "ar -t lib/libraylib.a      # 27 object files",
+        "nm lib/libraylib.a | grep \" T _InitWindow\"",
+        "000000000001dc34 T _InitWindow"
+      ]
+    },
+    {
+      "heading": "The link line",
+      "bullets": [
+        "-I says where raylib.h is",
+        "The .a file gives the linker raylib's code",
+        "-framework names a library that is part of macOS",
+        "No -I: 'raylib.h' file not found",
+        "No .a: Undefined symbols"
+      ],
+      "code": [
+        "cc -std=c17 -Wall -Wextra -I../lib/include",
+        "   main.c game.c ../lib/libraylib.a",
+        "   -framework Cocoa -framework IOKit ...",
+        "   -o window"
+      ]
+    },
+    {
+      "heading": "A window",
+      "bullets": [
+        "SetConfigFlags comes before the window",
+        "InitWindow comes before everything else",
+        "1600 x 900 = 1,440,000 pixels",
+        "CloseWindow matches InitWindow at the end"
+      ],
+      "code": [
+        "SetConfigFlags(FLAG_MSAA_4X_HINT);",
+        "InitWindow(1600, 900, \"C From Zero\");",
+        "SetTargetFPS(60);"
+      ]
+    },
+    {
+      "heading": "The game loop",
+      "bullets": [
+        "A frame is one still picture",
+        "Every frame: input, update, draw",
+        "Update changes the numbers",
+        "Draw only shows them",
+        "Esc or the close button ends the loop"
+      ],
+      "code": [
+        "while (!WindowShouldClose()) {",
+        "    game_frame(game);",
+        "}"
+      ]
+    },
+    {
+      "heading": "Delta time",
+      "bullets": [
+        "dt = seconds since the last frame",
+        "At 60 FPS, dt is about 0.0167",
+        "Pixels per frame: speed depends on the Mac",
+        "Pixels per second times dt: same on every Mac",
+        "distance = speed x time"
+      ],
+      "code": [
+        "float step = SQUARE_SPEED * dt;",
+        "game->x += game_axis(...) * step;"
+      ]
+    },
+    {
+      "heading": "Screen coordinates",
+      "bullets": [
+        "(0, 0) is the top-left corner",
+        "x grows right, y grows DOWN",
+        "A rectangle is placed by its top-left corner",
+        "Center: (1600 - 80) / 2 = 760",
+        "Highest x: 1600 - 80 = 1520"
+      ],
+      "code": [
+        "if (value < low) return low;",
+        "if (value > high) return high;",
+        "return value;"
+      ]
+    },
+    {
+      "heading": "Color, shapes and text",
+      "bullets": [
+        "A Color is four bytes: r, g, b, a",
+        "Each is 0 to 255",
+        "TextFormat builds text like printf",
+        "Later draws cover earlier draws"
+      ],
+      "code": [
+        "static const Color GAME_CYAN = { 25, 227, 255, 255 };",
+        "DrawRectangle(760, 410, 80, 80, GAME_CYAN);",
+        "DrawText(TextFormat(\"x: %.0f\", x), 20, 50, 20, c);",
+        "DrawFPS(20, 80);"
+      ]
+    },
+    {
+      "heading": "The keyboard",
+      "bullets": [
+        "IsKeyDown: true for the whole hold",
+        "IsKeyPressed: true for one frame",
+        "Move with IsKeyDown",
+        "Toggle with IsKeyPressed"
+      ],
+      "code": [
+        "if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))",
+        "    axis -= 1.0f;",
+        "if (!IsKeyPressed(KEY_SPACE)) return;",
+        "game->pink = !game->pink;"
+      ]
+    },
+    {
+      "heading": "The same shape as the finished game",
+      "bullets": [
+        "main: start, run, stop - identical",
+        "game_run - identical",
+        "game_frame - identical",
+        "Later weeks only fill in update and draw"
+      ],
+      "code": [
+        "static void game_frame(Game *game)",
+        "{",
+        "    game_update(game, GetFrameTime());",
+        "    game_draw(game);",
+        "}"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "Header for the compiler, archive for the linker",
+        "A game is a loop: input, update, draw",
+        "Multiply change over time by dt",
+        "y grows downward on a screen",
+        "Move, then clamp",
+        "Keep update and draw apart"
+      ]
+    }
+  ]
+}

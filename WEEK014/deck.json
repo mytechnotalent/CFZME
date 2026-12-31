@@ -1,0 +1,144 @@
+{
+  "week": 14,
+  "slides": [
+    {
+      "type": "title",
+      "title": "FOUR ROOMS",
+      "subtitle": "Week 14 - Floor, Ceiling, Walls and Doorways"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Draw the floor plan with every coordinate",
+        "Read the level's constants; why binary fractions",
+        "Build boxes from edges with slab",
+        "Split a wall round its doorways with spans",
+        "One floor slab and one ceiling slab, not four",
+        "Case a doorway so no two faces share a plane",
+        "Walk the shell in the C viewer"
+      ]
+    },
+    {
+      "heading": "The plan",
+      "bullets": [
+        "Y is up; the plan shows X and Z",
+        "Rooms 12 m square, walls 0.5 m thick, 4 m high",
+        "Centers: A(0,0) B(0,-12.5) C(12.5,-12.5) D(12.5,0)",
+        "Doorways 2.5 m wide, 3 m high, mid-wall",
+        "33 boxes: 2 slabs, 15 wall boxes, 16 casing parts"
+      ]
+    },
+    {
+      "heading": "Constants and binary fractions",
+      "bullets": [
+        "Type each size once; work the rest out",
+        "Halves, quarters, eighths are stored exactly",
+        "Exact sums: pieces meet with no crack"
+      ],
+      "code": [
+        "PITCH = CELL + WALL_T    # 12.5",
+        ">>> 0.1 + 0.2",
+        "0.30000000000000004",
+        ">>> 0.125 + 0.25",
+        "0.375"
+      ]
+    },
+    {
+      "heading": "slab: build with edges",
+      "bullets": [
+        "add_box wants a center and a size",
+        "A plan is easier to read as low and high edges",
+        "center = (low + high) / 2, size = high - low"
+      ],
+      "code": [
+        "center = ((x[0] + x[1]) / 2.0, (y[0] + y[1]) / 2.0,",
+        "          (z[0] + z[1]) / 2.0)",
+        "add_box(name, center,",
+        "        (x[1] - x[0], y[1] - y[0], z[1] - z[0]), material)"
+      ]
+    },
+    {
+      "heading": "spans: a wall round its doorways",
+      "bullets": [
+        "Collect the edges, sort them, pair them up",
+        "Pairs 0-1, 2-3, 4-5 are solid; between them, gaps",
+        "No doorway: one pair, the whole wall"
+      ],
+      "code": [
+        "edges = [a, b]",
+        "for g in gaps:",
+        "    edges += [g - half, g + half]",
+        "edges.sort()",
+        ">>> bl.spans(-18.5, 6.0, (0.0, -12.5), 1.25)",
+        "[(-18.5, -13.75), (-11.25, -1.25), (1.25, 6.0)]"
+      ]
+    },
+    {
+      "heading": "One floor, one ceiling",
+      "bullets": [
+        "One slab 25.5 m square under everything",
+        "No seam in any doorway",
+        "No extra little floors under the walls",
+        "Walls stand on the floor; the ceiling is the lid"
+      ],
+      "code": [
+        "slab(\"Floor\", x, (-0.25, 0.0), z, mat[\"floor\"])",
+        "slab(\"Ceiling\", x, (WALL_H, WALL_H + 0.25), z,",
+        "     mat[\"ceiling\"])"
+      ]
+    },
+    {
+      "heading": "wall: tall pieces and lintels",
+      "bullets": [
+        "A doorway is where there is no box",
+        "Tall pieces beside it, a lintel from 3 m to 4 m above",
+        "InnerV: 3 tall pieces + 2 lintels = 5 boxes",
+        "A second spans call records collision, gap 1.125",
+        "Walls meet in butt joints: touch, never overlap"
+      ]
+    },
+    {
+      "heading": "The casing: lap and proud",
+      "bullets": [
+        "Two posts, a header, a sill",
+        "Laps 0.125 m into the opening: cut edge buried",
+        "Stands 0.125 m proud: never in the wall's plane",
+        "Header fits between the posts, face to face"
+      ],
+      "code": [
+        "inner = DOOR_W / 2.0 - CASE_LAP     # 1.125",
+        "outer = inner + CASE_W              # 1.5",
+        "deep = WALL_T / 2.0 + CASE_PROUD    # 0.375",
+        "top = DOOR_H - CASE_LAP + CASE_W    # 3.25"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "build_shell.py calls the real engine functions",
+        "Plain grey materials; textures come in Week 16",
+        "Predict: how many meshes will raylib find?"
+      ],
+      "code": [
+        "Blender --background --python build_shell.py",
+        "boxes: 33 solids: 11",
+        "make",
+        "./viewer",
+        "INFO:     > Meshes count: 33",
+        "INFO:     > Materials count: 4 (+1 default)"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "Name every size once; derive the rest",
+        "Binary fractions make sums exact",
+        "Build with edges, not centers",
+        "Collect, sort, pair: that is spans",
+        "One slab beats four",
+        "Faces may touch, never overlap in one plane",
+        "Record what is solid when you build it"
+      ]
+    }
+  ]
+}

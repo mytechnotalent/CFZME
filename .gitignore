@@ -1,0 +1,32 @@
+# Files that the tools make
+*.o
+build/
+
+# Python
+__pycache__/
+
+# Windows and macOS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+
+# Programs that you have built: they have no ending
+WEEK*/**
+!WEEK*/**/
+!WEEK*/**/*.*
+!WEEK*/**/Makefile
+engine/engine
+
+# Not part of the published book
+/PROGRESS.md
+/CFZME.svg
+
+# Old lessons kept for reference while the book is rewritten
+/_superseded/
+
+# Models and figures a week's own Blender script builds
+/WEEK*/out/
+/textbook/build/

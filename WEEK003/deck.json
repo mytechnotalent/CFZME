@@ -1,0 +1,158 @@
+{
+  "week": 3,
+  "slides": [
+    {
+      "type": "title",
+      "title": "YOUR FUNCTIONS",
+      "subtitle": "Week 3 - Define Once, Call Many Times"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "Write your own function",
+        "Call it with different values",
+        "Hand a value back with return",
+        "Make one function call another",
+        "Split a program into .h, .c and main.c",
+        "See why functions make change easy"
+      ]
+    },
+    {
+      "heading": "The four parts of a function",
+      "bullets": [
+        "return type - what it hands back",
+        "name - what you write to call it",
+        "parameters - the values it takes in",
+        "body - the code that runs"
+      ],
+      "code": [
+        "int greet_bonus(int coins)",
+        "{",
+        "    return coins * GREET_COIN_POINTS;",
+        "}"
+      ]
+    },
+    {
+      "heading": "Calling a function",
+      "bullets": [
+        "Arguments are copied into parameters",
+        "The body runs, then control comes back",
+        "One body, as many calls as you like"
+      ],
+      "code": [
+        "greet_player(\"Ada\", 120, 3);",
+        "greet_player(\"Linus\", 80, 5);",
+        "greet_player(\"Grace\", 200, 0);"
+      ]
+    },
+    {
+      "heading": "Handing back a value",
+      "bullets": [
+        "return ends the function",
+        "The call stands for the answer",
+        "void means nothing comes back"
+      ],
+      "code": [
+        "int greet_total(int points, int coins)",
+        "{",
+        "    int bonus = greet_bonus(coins);",
+        "    return points + bonus;",
+        "}"
+      ]
+    },
+    {
+      "heading": "Functions call functions",
+      "bullets": [
+        "Big jobs are built from small jobs",
+        "The call stack tracks who is waiting",
+        "No body is longer than eight lines"
+      ],
+      "code": [
+        "main",
+        "  greet_player",
+        "    greet_total",
+        "      greet_bonus"
+      ]
+    },
+    {
+      "heading": "Declaration vs definition",
+      "bullets": [
+        "Declaration: signature and a semicolon",
+        "Definition: signature and a body",
+        "Declarations live in greet.h",
+        "Definitions live in greet.c"
+      ],
+      "code": [
+        "int greet_bonus(int coins);   /* greet.h */",
+        "int greet_bonus(int coins)    /* greet.c */",
+        "{ ... }"
+      ]
+    },
+    {
+      "heading": "The include guard",
+      "bullets": [
+        "Every header has one",
+        "It lets the header's text in only once",
+        "Name: the file name in capitals + _H"
+      ],
+      "code": [
+        "#ifndef GREET_H",
+        "#define GREET_H",
+        "/* declarations */",
+        "#endif /* GREET_H */"
+      ]
+    },
+    {
+      "heading": "Many files, one program",
+      "bullets": [
+        "Compile: each .c becomes machine code",
+        "Link: the pieces are joined together",
+        "Undeclared function: include the header",
+        "Undefined symbols: add the .c file"
+      ],
+      "code": [
+        "SOURCES := main.c greet.c",
+        "cc -std=c17 -Wall -Wextra main.c greet.c -o greet"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "Predict: what is Ada's score?"
+      ],
+      "code": [
+        "make",
+        "./greet",
+        "------------------------------",
+        "Hello, Ada! Welcome to C.",
+        "Score for Ada: 150"
+      ]
+    },
+    {
+      "heading": "One change, every call",
+      "bullets": [
+        "Change one number in greet.h",
+        "Every score that uses coins changes",
+        "Written once = fixed once"
+      ],
+      "code": [
+        "#define GREET_COIN_POINTS 25",
+        "Score for Ada: 195",
+        "Score for Linus: 205"
+      ]
+    },
+    {
+      "heading": "In LLDB (Week 3a)",
+      "bullets": [
+        "next - step over a call",
+        "step - step into a call",
+        "bt - show the call stack",
+        "finish - catch the return value"
+      ],
+      "code": [
+        "(lldb) finish",
+        "Return value: (int) $0 = 150"
+      ]
+    }
+  ]
+}

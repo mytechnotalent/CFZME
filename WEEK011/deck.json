@@ -1,0 +1,145 @@
+{
+  "week": 11,
+  "slides": [
+    {
+      "type": "title",
+      "title": "THE 3D CAMERA",
+      "subtitle": "Week 11 - Into the Third Dimension: Vectors and the 3D Camera"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "The three axes of the world, in meters",
+        "Vector3 as a point and as an arrow",
+        "Add, scale, subtract, measure, normalize",
+        "sinf and cosf to go round a circle",
+        "Every field of Camera3D",
+        "Draw a 3D scene, then a flat HUD on top"
+      ]
+    },
+    {
+      "heading": "A world with three directions",
+      "bullets": [
+        "X points right - drawn red",
+        "Y points up - drawn green",
+        "Z points toward you - drawn blue",
+        "One unit is one meter; forward is minus Z",
+        "The world does not move. The camera does."
+      ]
+    },
+    {
+      "heading": "Vector3: three floats, two meanings",
+      "bullets": [
+        "A point says where something is",
+        "An arrow says which way and how far",
+        "Point + arrow = a new point",
+        "The arrow from A to B is B minus A"
+      ],
+      "code": [
+        "typedef struct Vector3 {",
+        "    float x;",
+        "    float y;",
+        "    float z;",
+        "} Vector3;"
+      ]
+    },
+    {
+      "heading": "Five vector tools from raymath",
+      "bullets": [
+        "Each one is a few lines of plain C",
+        "Length is the Pythagorean theorem in 3D",
+        "A unit vector has a length of exactly 1"
+      ],
+      "code": [
+        "Vector3Add(a, b)        // point + arrow",
+        "Vector3Scale(v, s)      // longer or shorter",
+        "Vector3Subtract(b, a)   // the arrow from a to b",
+        "Vector3Length(v)        // how long",
+        "Vector3Normalize(v)     // same way, length 1"
+      ]
+    },
+    {
+      "heading": "Round a circle with sin and cos",
+      "bullets": [
+        "sinf and cosf want radians, not degrees",
+        "Multiply degrees by DEG2RAD first",
+        "(sin, cos) is a point on a circle of radius 1",
+        "Scale it by the distance for a bigger circle"
+      ],
+      "code": [
+        "float turn = game->angle * DEG2RAD;",
+        "Vector3 ring = { sinf(turn), 0.0f, cosf(turn) };",
+        "Vector3 flat = Vector3Scale(ring, game->distance);"
+      ]
+    },
+    {
+      "heading": "The camera is five answers",
+      "bullets": [
+        "position - where the camera is",
+        "target - the point it looks at",
+        "up - which way is up for the picture",
+        "fovy - how wide it sees, in degrees",
+        "projection - perspective or flat"
+      ],
+      "code": [
+        "Camera3D camera = { 0 };",
+        "camera.position = game_eye(game);",
+        "camera.target = SCENE_CENTER;",
+        "camera.up = (Vector3){ 0.0f, 1.0f, 0.0f };",
+        "camera.fovy = 70.0f;",
+        "camera.projection = CAMERA_PERSPECTIVE;"
+      ]
+    },
+    {
+      "heading": "Why far things look smaller",
+      "bullets": [
+        "The camera sees a pyramid: the view frustum",
+        "The slice it sees gets taller with distance",
+        "Twice as far away means half as big",
+        "A 0.5 m cube: 161 pixels at 2 m, 80 at 4 m",
+        "The camera does this, not your code"
+      ]
+    },
+    {
+      "heading": "Drawing in 3D, then the HUD",
+      "bullets": [
+        "Meters inside the pair, pixels outside it",
+        "The depth buffer puts near things in front",
+        "Text drawn last lies on top and stays still"
+      ],
+      "code": [
+        "BeginMode3D(camera);",
+        "DrawGrid(16, 1.0f);",
+        "game_draw_axes();",
+        "game_draw_sizes();",
+        "game_draw_row();",
+        "EndMode3D();",
+        "game_hud(game);"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "Left/Right orbit, Up/Down height, Z/X zoom",
+        "Predict the camera line before you run it"
+      ],
+      "code": [
+        "make",
+        "./camera",
+        "angle 0 deg  height 4.00 m  distance 12.00 m",
+        "camera (0.00, 4.00, 12.00)",
+        "range 12.50 m"
+      ]
+    },
+    {
+      "heading": "Key takeaways",
+      "bullets": [
+        "Start here, go this far in that direction",
+        "Degrees for people, radians for sinf and cosf",
+        "A camera is a small struct, rebuilt every frame",
+        "3D first, flat HUD second",
+        "Next week the camera moves into the player's head"
+      ]
+    }
+  ]
+}

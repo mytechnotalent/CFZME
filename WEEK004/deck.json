@@ -1,0 +1,172 @@
+{
+  "week": 4,
+  "slides": [
+    {
+      "type": "title",
+      "title": "MAKING DECISIONS",
+      "subtitle": "Week 4 - if, else, and Comparisons"
+    },
+    {
+      "heading": "What you'll learn",
+      "bullets": [
+        "How C decides true and false",
+        "The six comparison operators",
+        "= stores, == asks",
+        "if, else and else if chains",
+        "Early returns keep functions flat",
+        "&&, || and ! and short-circuit",
+        "A first look at switch and ?:"
+      ]
+    },
+    {
+      "heading": "Truth in C",
+      "bullets": [
+        "0 means false",
+        "Any other number means true",
+        "A comparison gives 1 or 0",
+        "A flag is an int used as yes or no"
+      ],
+      "code": [
+        "printf(\"%d\\n\", 5 > 3);    /* 1 */",
+        "printf(\"%d\\n\", 5 < 3);    /* 0 */",
+        "if (won) { ... }"
+      ]
+    },
+    {
+      "heading": "= is not ==",
+      "bullets": [
+        "= stores a value in a variable",
+        "== asks: are these equal?",
+        "The compiler warns you. Read it."
+      ],
+      "code": [
+        "if (price = 0) {",
+        "warning: using the result of an",
+        "assignment as a condition",
+        "note: use '==' to turn this assignment",
+        "into an equality comparison"
+      ]
+    },
+    {
+      "heading": "if and else",
+      "bullets": [
+        "The condition goes in round brackets",
+        "The block goes in curly braces",
+        "With else, exactly one block runs"
+      ],
+      "code": [
+        "if (price == 0) {",
+        "    printf(\"Age %d: free\\n\", age);",
+        "}",
+        "else {",
+        "    printf(\"Age %d: $%d\\n\", age, price);",
+        "}"
+      ]
+    },
+    {
+      "heading": "The else if chain",
+      "bullets": [
+        "Tested from the top",
+        "The first true condition wins",
+        "Order matters. Test the boundary: age 5"
+      ],
+      "code": [
+        "if (age < TICKET_FREE_AGE) {",
+        "    return 0;",
+        "}",
+        "else if (age < TICKET_ADULT_AGE) {",
+        "    return TICKET_CHILD_PRICE;",
+        "}"
+      ]
+    },
+    {
+      "heading": "Early return beats nesting",
+      "bullets": [
+        "Nested ifs march off to the right",
+        "A guard asks: must I stop?",
+        "The real work stays on the last line"
+      ],
+      "code": [
+        "if (health <= 0) return;",
+        "if (distance > 2.6f) return;",
+        "if (pieces < 3) return;",
+        "printf(\"open, you win\\n\");"
+      ]
+    },
+    {
+      "heading": "&&, || and !",
+      "bullets": [
+        "&& - true when both sides are true",
+        "|| - true when at least one side is true",
+        "! - flips true and false",
+        "Short-circuit: the right side may be skipped"
+      ],
+      "code": [
+        "a && b    /* b is skipped when a is false */",
+        "a || b    /* b is skipped when a is true */",
+        "!a        /* true becomes false */"
+      ]
+    },
+    {
+      "heading": "switch and the ternary",
+      "bullets": [
+        "switch jumps to an exact whole number",
+        "Each case ends with break or return",
+        "a ? b : c chooses between two values"
+      ],
+      "code": [
+        "switch (left) {",
+        "case 1:",
+        "    return \"one piece to go\";",
+        "default:",
+        "    return \"every piece to go\";",
+        "}"
+      ]
+    },
+    {
+      "heading": "In the real game",
+      "bullets": [
+        "Guards and flags, a few lines each",
+        "Health can skip past zero: test > 0",
+        "You can read this now"
+      ],
+      "code": [
+        "if (game->god) return;",
+        "game->health -= HURT_RATE * dt;",
+        "if (game->health > 0.0f) return;",
+        "game->health = 0.0f;",
+        "game->lost = 1;"
+      ]
+    },
+    {
+      "heading": "Build and run",
+      "bullets": [
+        "Predict: what does a 5-year-old pay?"
+      ],
+      "code": [
+        "make",
+        "./ticket",
+        "Age 3: free",
+        "Age 5: $8",
+        "Distance 9.0, pieces 3: too far away",
+        "Distance 2.0, pieces 3: open, you win",
+        "Health -5, won 0: game over"
+      ]
+    },
+    {
+      "heading": "In LLDB (Week 4a)",
+      "bullets": [
+        "next on an if shows the path taken",
+        "p works out a condition for you",
+        "A breakpoint that is never hit: short-circuit",
+        "expr won = 1 flips a flag"
+      ],
+      "code": [
+        "(lldb) p age < 5",
+        "(bool) false",
+        "(lldb) p ticket_price(18)",
+        "(int) 12"
+      ]
+    }
+  ]
+}
